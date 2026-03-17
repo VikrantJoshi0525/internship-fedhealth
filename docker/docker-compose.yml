@@ -1,0 +1,112 @@
+version: "3.8"
+
+# FedHealth — Federated ECG Arrhythmia Detection
+# Docker Compose configuration for 1 FL server + N client containers
+#
+# Usage:
+#   docker compose up                     # Start with default 3 clients
+#   docker compose up --scale fl-client=5 # Start with 5 clients
+#
+# Prerequisites:
+#   1. Run data preparation first:
+#      python utils/prepare_data.py --num-clients 5
+#   2. Place per-client data in ./data/client1/, ./data/client2/, etc.
+#   3. Place test data in ./data/test/
+
+services:
+  # ============================================================
+  # Federated Learning Server
+  # ============================================================
+  fl-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    container_name: fedhealth-server
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../data/test:/app/data/test:ro         # Centralized test set
+      - ../checkpoints:/app/checkpoints        # Model checkpoints
+      - ../logs:/app/logs                       # Metrics logs
+      - ../certificates:/app/certificates:ro   # TLS certs
+    environment:
+      - NUM_ROUNDS=50
+      - MIN_CLIENTS=3
+    networks:
+      - fl-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Federated Learning Client (template — use --scale to run N)
+  # ============================================================
+  fl-client-1:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.client
+    volumes:
+      - ../data/client1:/app/data/client1:ro
+      - ../certificates/ca.pem:/app/certificates/ca.pem:ro
+    environment:
+      - SERVER_ADDRESS=fl-server:8080
+      - CLIENT_ID=1
+    depends_on:
+      - fl-server
+    networks:
+      - fl-network
+    restart: unless-stopped
+
+  fl-client-2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.client
+    volumes:
+      - ../data/client2:/app/data/client2:ro
+      - ../certificates/ca.pem:/app/certificates/ca.pem:ro
+    environment:
+      - SERVER_ADDRESS=fl-server:8080
+      - CLIENT_ID=2
+    depends_on:
+      - fl-server
+    networks:
+      - fl-network
+    restart: unless-stopped
+
+  fl-client-3:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.client
+    volumes:
+      - ../data/client3:/app/data/client3:ro
+      - ../certificates/ca.pem:/app/certificates/ca.pem:ro
+    environment:
+      - SERVER_ADDRESS=fl-server:8080
+      - CLIENT_ID=3
+    depends_on:
+      - fl-server
+    networks:
+      - fl-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Real-time Inference Server (optional)
+  # ============================================================
+  ecg-stream:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    container_name: fedhealth-stream
+    ports:
+      - "8765:8765"
+    volumes:
+      - ../checkpoints:/app/checkpoints:ro
+      - ../logs:/app/logs
+    entrypoint: ["python", "-m", "realtime.ecg_stream"]
+    networks:
+      - fl-network
+    restart: unless-stopped
+    profiles:
+      - realtime  # Only start with: docker compose --profile realtime up
+
+networks:
+  fl-network:
+    driver: bridge

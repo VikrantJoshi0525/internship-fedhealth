@@ -1,0 +1,38 @@
+# FedHealth — Ignore private keys and generated data
+
+# TLS private keys
+*.key
+*.csr
+*.srl
+
+# Data files (too large for git)
+/data/client*/
+/data/test/
+/data/*.csv
+
+# Model checkpoints
+/checkpoints/*.pt
+
+# Logs
+/logs/*.csv
+/logs/*.jsonl
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Environment
+.env
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
