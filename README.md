@@ -1,56 +1,86 @@
-# FedHealth
+# FedHealth — Federated ECG Arrhythmia Detection
 
-FedHealth is a privacy-preserving disease prediction system designed for healthcare edge devices such as smartwatches and ECG machines. The project leverages federated learning to enable collaborative model training without sharing sensitive patient data.
+A **real-time federated learning system** where multiple ECG machines (hospital/clinic nodes) train local arrhythmia detection models and share **only model weights** — never patient data — with a central server that aggregates them into a superior global model.
 
----
+> **Note:** For theoretical background, architecture, and detailed file structure (MVC pattern), please see [THEORY.md](./THEORY.md).
 
-## 📌 Problem Statement
+## Quick Start
 
-Healthcare devices generate highly sensitive medical data that cannot be centrally collected due to privacy, security, and regulatory constraints. Traditional machine learning approaches rely on centralized data storage, making them unsuitable for such environments.
+### 1. Install Dependencies
 
----
+```bash
+pip install -r requirements.txt
+```
 
-## 💡 Proposed Solution
+### 2. Prepare Data
 
-FedHealth adopts a federated learning approach where:
-- Disease prediction models are trained locally on individual devices  
-- Raw medical data never leaves the device  
-- Only model updates are shared with a central aggregation server  
-- Differential privacy techniques are applied to reduce information leakage  
+**Option A: With MIT-BIH dataset (recommended)**
+1. Download from [Kaggle — ECG Heartbeat Categorization](https://www.kaggle.com/datasets/shayanfazeli/heartbeat)
+2. Place `mitbih_train.csv` and `mitbih_test.csv` in `./data/`
+3. Run partitioning:
 
-The final model performs disease prediction locally and supports offline inference with intermittent connectivity during training.
+```bash
+python utils/prepare_data.py --num-clients 5 --alpha 0.5
+```
 
----
+**Option B: Synthetic data (for testing the pipeline)**
 
-## 🧠 Key Concepts
+```bash
+python utils/prepare_data.py --synthetic --num-clients 5
+```
 
-- Federated Learning  
-- Differential Privacy  
-- Edge Computing  
-- Healthcare Machine Learning  
-- Privacy-Preserving AI  
+### 3. Start Federated Training
 
----
+**Terminal 1 — Server:**
+```bash
+python server.py
+```
 
-## 🏗️ High-Level Architecture
+**Terminal 2, 3, 4 — Clients (one per terminal):**
+```bash
+python client.py --client-id 1
+python client.py --client-id 2
+python client.py --client-id 3
+```
 
-- **Clients (Edge Devices):** Simulated smartwatches / ECG devices performing local training  
-- **Server:** Aggregates model updates using federated averaging  
-- **Model:** Lightweight machine learning model for single-disease prediction  
+Training starts automatically when `min_clients` (default: 3) are connected.
 
----
+### 4. Real-Time Inference (after training)
 
-## 🔬 Project Scope
+```bash
+python -m realtime.ecg_stream
+```
 
-- Focuses on prediction of a single disease  
-- Uses publicly available medical datasets for simulation  
-- Emphasizes data privacy and decentralized learning  
-- Intended for academic and research purposes  
+Connect via WebSocket (`ws://localhost:8765`) and send ECG samples.
 
----
+### 5. Docker Deployment
 
-## 🚧 Project Status
+```bash
+# Prepare data first
+python utils/prepare_data.py --num-clients 3
 
-- Research and design phase  
-- Implementation in progress  
+# Build and run
+cd docker
+docker-compose up --build
+```
 
+## Configuration
+
+All settings in `config.yaml`:
+
+| Section | Key | Default | Description |
+|---------|-----|---------|-------------|
+| `federated.num_rounds` | — | 50 | Number of FL training rounds |
+| `federated.min_clients` | — | 3 | Minimum clients before training starts |
+| `training.local_epochs` | — | 3 | Epochs per client per FL round |
+| `training.learning_rate` | — | 0.001 | Adam optimizer learning rate |
+| `training.focal_loss_gamma` | — | 2.0 | Focal loss focusing parameter |
+| `data.dirichlet_alpha` | — | 0.5 | Non-IID heterogeneity (lower = more skew) |
+| `realtime.sampling_rate` | — | 360 | ECG sampling rate in Hz |
+| `realtime.confidence_threshold` | — | 0.8 | Minimum confidence for arrhythmia alert |
+| `realtime.consecutive_beats_alert` | — | 3 | Consecutive abnormal beats to trigger alarm |
+| `tls.enabled` | — | false | Enable gRPC-over-TLS |
+
+## License
+
+For research and educational purposes.
