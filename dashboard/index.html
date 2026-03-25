@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FedHealth Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1>FedHealth Dashboard</h1>
+    <div id="session-selector-container">
+      <label for="session-selector">Select Training Session:</label>
+      <select id="session-selector"></select>
+    </div>
+  </header>
+
+  <main>
+    <section id="summary" class="card">
+      <div id="summary-content">
+        <p>Loading summary...</p>
+      </div>
+    </section>
+
+    <section id="charts" class="card">
+      <h2>Global Model Performance</h2>
+      <p class="section-help">Metrics evaluated on the central test set after each federated round.</p>
+      <div class="chart-container">
+        <canvas id="accuracyChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <canvas id="macroF1Chart"></canvas>
+      </div>
+    </section>
+
+    <section id="rounds" class="card">
+      <h2>Round Details</h2>
+      <p class="section-help">Detailed test metrics for each completed round (latest first).</p>
+      <div class="table-container">
+        <table id="rounds-table">
+          <thead>
+            <tr id="rounds-header-row"></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="alerts" class="card">
+      <h2>Real-time Arrhythmia Alerts</h2>
+      <p class="section-help">Live alerts from connected ECG streaming clients (latest first).</p>
+      <div class="table-container">
+        <table id="alerts-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Patient</th>
+              <th>Class</th>
+              <th>Severity</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>FedHealth &middot; Real-time Federated Learning for Healthcare</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
