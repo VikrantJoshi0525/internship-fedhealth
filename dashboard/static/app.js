@@ -2,55 +2,53 @@ const summaryEl = document.getElementById("summary-content");
 const alertsTableBody = document.querySelector("#alerts-table tbody");
 const roundsTableBody = document.querySelector("#rounds-table tbody");
 const roundsHeaderRow = document.querySelector("#rounds-header-row");
+const sessionSelector = document.getElementById("session-selector");
 
 let accuracyChart = null;
 let macroF1Chart = null;
-let lastRenderedRounds = 0;
+let selectedSessionId = null;
 
 async function fetchJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+  return response.json();
 }
 
-function formatPercent(x, digits = 2) {
-  if (x === null || x === undefined) return "–";
-  return (x * 100).toFixed(digits) + "%";
+function formatPercent(value, digits = 2) {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return "-";
+  }
+  return `${(value * 100).toFixed(digits)}%`;
+}
+
+function withSession(url) {
+  const full = new URL(url, window.location.origin);
+  if (selectedSessionId) {
+    full.searchParams.set("session_id", selectedSessionId);
+  }
+  return full.toString();
 }
 
 function renderSummary(summary) {
   summaryEl.innerHTML = "";
 
   if (!summary.has_data) {
-    summaryEl.innerHTML = "<p>No training metrics yet. Run the FL server first.</p>";
+    summaryEl.innerHTML = `
+      <p>No completed metrics yet for this run.</p>
+      <p class="section-help">Launch training from the new unified workflow and refresh the dashboard.</p>
+    `;
     return;
   }
 
   const items = [
-    {
-      label: "Training Rounds",
-      value: summary.num_rounds,
-      icon: "🔄",
-      help: "The total number of federated training rounds completed.",
-    },
-    {
-      label: "Latest Accuracy",
-      value: formatPercent(summary.latest_metrics?.accuracy ?? null),
-      icon: "🎯",
-      help: "The model's accuracy on the central test set after the last round.",
-    },
-    {
-      label: "Peak Performance",
-      value: formatPercent(summary.best_macro_f1 ?? null),
-      icon: "🏆",
-      help: "The highest Macro F1-Score achieved so far. This score measures the model's quality across all arrhythmia classes.",
-    },
-    {
-      label: "Best Round",
-      value: summary.best_round,
-      icon: "⭐",
-      help: "The training round where the model achieved its peak performance.",
-    },
+    { label: "Session", value: summary.session_id, help: "Unique training session ID." },
+    { label: "Rounds", value: summary.num_rounds, help: "Total completed federated rounds." },
+    { label: "Latest Accuracy", value: formatPercent(summary.latest_metrics?.accuracy), help: "Accuracy on the held-out central test set." },
+    { label: "Best Macro F1", value: formatPercent(summary.best_macro_f1), help: "Best macro F1 achieved in this session." },
+    { label: "Best Round", value: summary.best_round, help: "Round where the best macro F1 was recorded." },
+    { label: "Privacy", value: "Local FL only", help: "Raw ECG stays on clients. Only weights are shared." },
   ];
 
   items.forEach((item) => {
@@ -61,15 +59,16 @@ function renderSummary(summary) {
         <h3>${item.label}</h3>
         <span class="summary-help" title="${item.help}">?</span>
       </div>
-      <p><span class="summary-icon">${item.icon}</span> ${item.value}</p>
+      <p>${item.value ?? "-"}</p>
     `;
     summaryEl.appendChild(div);
   });
 }
 
-function updateChartData(chart, labels, data) {
+function updateChartData(chart, labels, data, allData) {
   chart.data.labels = labels;
   chart.data.datasets[0].data = data;
+  chart.data.datasets[0].allData = allData;
   chart.update();
 }
 
@@ -80,10 +79,7 @@ function createCharts() {
   const chartOptions = (title) => ({
     responsive: true,
     maintainAspectRatio: false,
-    animation: {
-      duration: 400,
-      easing: "easeInOutQuad",
-    },
+    animation: { duration: 300, easing: "easeInOutQuad" },
     plugins: {
       legend: { display: false },
       title: {
@@ -91,23 +87,19 @@ function createCharts() {
         text: title,
         color: "var(--text-primary)",
         font: { size: 14, weight: "600" },
-        padding: { bottom: 15 },
       },
       tooltip: {
         backgroundColor: "var(--bg-secondary)",
         titleColor: "var(--text-primary)",
         bodyColor: "var(--text-secondary)",
-        boxPadding: 5,
         callbacks: {
-          label: (ctx) => {
-            const r = ctx.chart.data.datasets[0].allData[ctx.dataIndex];
-            const accVal = r.accuracy;
-            const macro = r.macro_f1;
-            const loss = r.loss;
+          label: (context) => {
+            const round = context.chart.data.datasets[0].allData?.[context.dataIndex];
+            if (!round) return context.formattedValue;
             const parts = [];
-            if (accVal != null) parts.push(`Accuracy: ${formatPercent(accVal)}`);
-            if (macro != null) parts.push(`Macro F1: ${formatPercent(macro)}`);
-            if (loss != null) parts.push(`Loss: ${loss.toFixed(4)}`);
+            if (round.accuracy != null) parts.push(`Accuracy: ${formatPercent(round.accuracy)}`);
+            if (round.macro_f1 != null) parts.push(`Macro F1: ${formatPercent(round.macro_f1)}`);
+            if (round.loss != null) parts.push(`Loss: ${Number(round.loss).toFixed(4)}`);
             return parts;
           },
         },
@@ -119,10 +111,13 @@ function createCharts() {
         grid: { color: "rgba(55, 65, 81, 0.5)" },
       },
       y: {
-        ticks: { color: "var(--text-muted)", callback: (v) => `${v * 100}%` },
-        grid: { color: "rgba(55, 65, 81, 0.5)" },
         min: 0,
         max: 1,
+        ticks: {
+          color: "var(--text-muted)",
+          callback: (value) => `${value * 100}%`,
+        },
+        grid: { color: "rgba(55, 65, 81, 0.5)" },
       },
     },
   });
@@ -139,9 +134,8 @@ function createCharts() {
           borderColor: "var(--accent-yellow)",
           backgroundColor: "rgba(250, 204, 21, 0.1)",
           fill: true,
-          tension: 0.3,
+          tension: 0.25,
           pointRadius: 3,
-          pointHoverRadius: 6,
         },
       ],
     },
@@ -160,147 +154,133 @@ function createCharts() {
           borderColor: "var(--accent-magenta)",
           backgroundColor: "rgba(244, 114, 182, 0.1)",
           fill: true,
-          tension: 0.3,
+          tension: 0.25,
           pointRadius: 3,
-          pointHoverRadius: 6,
         },
       ],
     },
-    options: chartOptions("Model F1-Score (Quality)"),
+    options: chartOptions("Macro F1"),
   });
 }
 
 function renderCharts(rounds) {
-  if (!accuracyChart || !macroF1Chart) {
-    // This should not happen if createCharts is called first, but as a fallback.
-    return;
-  }
-
-  const labels = rounds.map((r) => `Round ${r.round}`);
-  const acc = rounds.map((r) => r.accuracy ?? null);
-  const macroF1 = rounds.map((r) => r.macro_f1 ?? null);
-
-  // Pass the full round data to the tooltip callback
-  accuracyChart.data.datasets[0].allData = rounds;
-  macroF1Chart.data.datasets[0].allData = rounds;
-
-  updateChartData(accuracyChart, labels, acc);
-  updateChartData(macroF1Chart, labels, macroF1);
+  if (!accuracyChart || !macroF1Chart) return;
+  const labels = rounds.map((row) => `Round ${row.round}`);
+  updateChartData(accuracyChart, labels, rounds.map((row) => row.accuracy ?? null), rounds);
+  updateChartData(macroF1Chart, labels, rounds.map((row) => row.macro_f1 ?? null), rounds);
 }
 
 function renderRoundsTable(rounds, summary) {
-  roundsTableBody.innerHTML = "";
   roundsHeaderRow.innerHTML = "";
+  roundsTableBody.innerHTML = "";
 
-  if (!rounds || rounds.length === 0) {
+  if (!rounds.length) {
     const tr = document.createElement("tr");
-    tr.innerHTML = '<td colspan="4">No rounds logged yet. Start training to see metrics.</td>';
+    tr.innerHTML = '<td colspan="4">No rounds logged for this session.</td>';
     roundsTableBody.appendChild(tr);
     return;
   }
 
-  const sample = rounds[0];
-  const metricKeys = Object.keys(sample).filter((k) => k !== "timestamp" && k !== "round");
-
-  const thRound = document.createElement("th");
-  thRound.textContent = "Round";
-  roundsHeaderRow.appendChild(thRound);
-
-  const thTime = document.createElement("th");
-  thTime.textContent = "Timestamp";
-  roundsHeaderRow.appendChild(thTime);
-
-  metricKeys.forEach((key) => {
+  const keys = Object.keys(rounds[0]).filter((key) => key !== "timestamp" && key !== "round");
+  ["Round", "Timestamp", ...keys].forEach((label) => {
     const th = document.createElement("th");
-    th.textContent = key;
+    th.textContent = label;
     roundsHeaderRow.appendChild(th);
   });
 
-  const ordered = rounds.slice().reverse();
-  ordered.forEach((r) => {
+  rounds.slice().reverse().forEach((row) => {
     const tr = document.createElement("tr");
-    if (summary.has_data && r.round === summary.best_round) {
+    if (summary.best_round === row.round) {
       tr.classList.add("best-round-row");
-      tr.title = "This is the best performing round so far.";
     }
 
-    const tdRound = document.createElement("td");
-    tdRound.textContent = r.round;
-    tr.appendChild(tdRound);
-
-    const tdTime = document.createElement("td");
-    tdTime.textContent = r.timestamp || "";
-    tr.appendChild(tdTime);
-
-    metricKeys.forEach((key) => {
+    const values = [row.round, row.timestamp, ...keys.map((key) => row[key])];
+    values.forEach((value, index) => {
       const td = document.createElement("td");
-      const val = r[key];
-      if (val === null || val === undefined || Number.isNaN(val)) {
-        td.textContent = "–";
-      } else if (/accuracy|acc|f1/i.test(key)) {
-        td.textContent = formatPercent(val);
+      if (index >= 2 && /accuracy|acc|f1/i.test(keys[index - 2])) {
+        td.textContent = formatPercent(value);
+      } else if (typeof value === "number") {
+        td.textContent = Number.isInteger(value) ? value : value.toFixed(4);
       } else {
-        td.textContent = typeof val === "number" ? val.toFixed(4) : String(val);
+        td.textContent = value ?? "-";
       }
       tr.appendChild(td);
     });
-
     roundsTableBody.appendChild(tr);
   });
 }
 
 function renderAlerts(data) {
   alertsTableBody.innerHTML = "";
-  if (!data.alerts || data.alerts.length === 0) {
+  if (!data.alerts?.length) {
     const tr = document.createElement("tr");
-    tr.innerHTML = '<td colspan="5">No alerts yet.</td>';
+    tr.innerHTML = '<td colspan="5">No alerts for this session yet.</td>';
     alertsTableBody.appendChild(tr);
     return;
   }
 
-  data.alerts
-    .slice()
-    .reverse()
-    .forEach((alert) => {
-      const tr = document.createElement("tr");
-      const ts = alert.timestamp || "";
-      const patient = alert.patient_id || "–";
-      const cls = alert.class_name || "";
-      const sev = alert.severity || "info";
-      const msg = alert.message || "";
+  data.alerts.slice().reverse().forEach((alert) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${alert.timestamp ?? "-"}</td>
+      <td>${alert.patient_id ?? "-"}</td>
+      <td>${alert.class_name ?? "-"}</td>
+      <td><span class="badge ${alert.severity ?? "info"}">${alert.severity ?? "info"}</span></td>
+      <td>${alert.message ?? "-"}</td>
+    `;
+    alertsTableBody.appendChild(tr);
+  });
+}
 
-      tr.innerHTML = `
-        <td>${ts}</td>
-        <td>${patient}</td>
-        <td>${cls}</td>
-        <td><span class="badge ${sev}">${sev}</span></td>
-        <td>${msg}</td>
-      `;
-      alertsTableBody.appendChild(tr);
-    });
+async function loadSessions() {
+  const data = await fetchJson("/api/sessions");
+  sessionSelector.innerHTML = "";
+
+  if (!data.sessions?.length) {
+    const option = document.createElement("option");
+    option.textContent = "No sessions found";
+    sessionSelector.appendChild(option);
+    selectedSessionId = null;
+    return;
+  }
+
+  data.sessions.forEach((session) => {
+    const option = document.createElement("option");
+    option.value = session.id;
+    option.textContent = `${session.id} (${session.status})`;
+    sessionSelector.appendChild(option);
+  });
+
+  if (!selectedSessionId || !data.sessions.some((session) => session.id === selectedSessionId)) {
+    selectedSessionId = data.sessions[0].id;
+  }
+  sessionSelector.value = selectedSessionId;
 }
 
 async function refresh() {
   try {
-    const [summary, roundsData, alerts] = await Promise.all([
-      fetchJson("/api/summary"),
-      fetchJson("/api/rounds?limit=100"),
-      fetchJson("/api/alerts?limit=50"),
+    await loadSessions();
+    const [summary, roundsData, alertsData] = await Promise.all([
+      fetchJson(withSession("/api/summary")),
+      fetchJson(withSession("/api/rounds?limit=100")),
+      fetchJson(withSession("/api/alerts?limit=50")),
     ]);
 
     renderSummary(summary);
-    if (roundsData.rounds && roundsData.rounds.length > 0) {
-      renderCharts(roundsData.rounds);
-      renderRoundsTable(roundsData.rounds, summary);
-    }
-    renderAlerts(alerts);
-  } catch (err) {
-    console.error(err);
-    summaryEl.innerHTML = `<p style="color:#fca5a5;">Failed to load data from monitoring server.</p>`;
+    renderCharts(roundsData.rounds ?? []);
+    renderRoundsTable(roundsData.rounds ?? [], summary);
+    renderAlerts(alertsData);
+  } catch (error) {
+    console.error(error);
+    summaryEl.innerHTML = '<p style="color:#fca5a5;">Failed to load monitoring data.</p>';
   }
 }
 
-// Initialize charts once on script load
+sessionSelector.addEventListener("change", async (event) => {
+  selectedSessionId = event.target.value;
+  await refresh();
+});
+
 createCharts();
 refresh();
 setInterval(refresh, 5000);

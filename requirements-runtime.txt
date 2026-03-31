@@ -1,0 +1,10 @@
+flwr==1.26.1
+fastapi==0.116.1
+uvicorn==0.35.0
+numpy==2.3.2
+pandas==2.3.1
+PyYAML==6.0.2
+scikit-learn==1.7.1
+torch==2.8.0
+websockets==16.0
+neurokit2==0.2.12

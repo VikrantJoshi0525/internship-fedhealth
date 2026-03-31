@@ -1,204 +1,189 @@
-# FedHealth — Federated ECG Arrhythmia Detection
+# FedHealth
 
-A **real-time federated learning system** where multiple ECG machines (hospital/clinic nodes) train local arrhythmia detection models and share **only model weights** — never patient data — with a central server that aggregates them into a superior global model.
+FedHealth is a federated ECG arrhythmia detection project built for a strong student demo:
+- ECG data stays local on each client node
+- only model weights are shared with the server
+- the dashboard shows training sessions, metrics, checkpoints, and alerts
+- local inference can produce beat-level predictions and patient/session summaries
 
-## Architecture
+## What Changed In v1
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    CENTRAL FL SERVER                        │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │  FedAvg Aggregation  │  Global Model Evaluation     │    │
-│  │  Model Checkpointing │  Metrics Logging (CSV)       │    │
-│  └─────────────────────────────────────────────────────┘    │
-│              ▲ weights          │ global weights             │
-└──────────────┼──────────────────┼───────────────────────────┘
-               │    gRPC (TLS)    │
-    ┌──────────┴─────┬────────────┴──────┬──────────┐
-    ▼                ▼                   ▼          ▼
-┌────────┐    ┌────────┐          ┌────────┐  ┌────────┐
-│ECG     │    │ECG     │          │ECG     │  │ECG     │
-│Machine │    │Machine │          │Machine │  │Machine │
-│Client 1│    │Client 2│          │Client 3│  │Client N│
-│        │    │        │          │        │  │        │
-│Local   │    │Local   │          │Local   │  │Local   │
-│ResNet  │    │ResNet  │          │ResNet  │  │ResNet  │
-│Training│    │Training│          │Training│  │Training│
-└────┬───┘    └────┬───┘          └────┬───┘  └────┬───┘
-     │             │                   │            │
-  Patient       Patient             Patient      Patient
-  ECG Data      ECG Data            ECG Data     ECG Data
-  (PRIVATE)     (PRIVATE)           (PRIVATE)    (PRIVATE)
-```
-
-## Key Features
-
-- **Privacy-preserving**: Patient ECG data never leaves the local machine. Only model weights are communicated
-- **5-class arrhythmia detection**: Normal (N), Supraventricular (S), Ventricular (V), Fusion (F), Unknown (Q) — AAMI standard
-- **Compact 1D ResNet**: ~135K parameters (~0.5 MB), suitable for edge devices. 3 residual blocks with batch normalization
-- **Focal Loss**: Handles severe class imbalance in MIT-BIH (82.8% Normal, 0.7% Fusion) by down-weighting easy examples
-- **Real-time inference**: WebSocket server for live ECG streaming, R-peak detection, beat-by-beat classification in <5ms
-- **Non-IID data handling**: Dirichlet distribution partitioning simulates realistic hospital data heterogeneity
-- **Server-side evaluation**: Global model evaluated on centralized test set (DS2) after each FL round
-- **Model checkpointing**: Best model saved by macro-F1, per-round checkpoints with automatic cleanup
-- **TLS encryption**: Optional gRPC-over-TLS for secure weight transmission
-- **Docker deployment**: Full docker-compose setup for server + N clients
+This repo now supports:
+- session-scoped runs under `./runs/<run_id>/`
+- profile-aware config for `single_machine` and `lan_multi_machine`
+- a unified launcher for training, monitoring, realtime serving, evaluation, and demo replay
+- session-aware monitoring APIs and dashboard selection
+- patient/session alert summaries on top of the existing 5-class beat classifier
 
 ## Project Structure
 
-```
+```text
 FedHealth/
-├── client.py                    # Flower FL client (runs on each ECG machine)
-├── server.py                    # Flower FL server (central aggregation)
-├── config.yaml                  # All hyperparameters and settings
-├── requirements.txt             # Python dependencies
-├── models/
-│   ├── ecg_resnet.py            # 1D ResNet model (~135K params)
-│   └── losses.py                # Focal Loss implementation
-├── utils/
-│   ├── data_loader.py           # MIT-BIH loading, Dirichlet partitioning
-│   ├── metrics.py               # Accuracy, F1, confusion matrix, logging
-│   └── prepare_data.py          # One-time data preparation script
-├── realtime/
-│   ├── ecg_stream.py            # WebSocket server for live ECG streaming
-│   ├── beat_detector.py         # R-peak detection + beat extraction
-│   ├── inference_engine.py      # Real-time beat classification
-│   └── alert_manager.py         # Clinical alert generation
-├── docker/
-│   ├── Dockerfile.server        # Server container image
-│   ├── Dockerfile.client        # Client container image
-│   ├── client-entrypoint.sh     # Client startup with retry logic
-│   └── docker-compose.yml       # Multi-container orchestration
-├── certificates/
-│   └── generate_certs.sh        # TLS certificate generation
-├── checkpoints/                 # Saved model weights
-├── logs/                        # Training metrics & alert logs
-└── data/                        # Per-client partitions + test set
+|-- launcher.py
+|-- server.py
+|-- client.py
+|-- predict.py
+|-- evaluate_best_model.py
+|-- monitoring_server.py
+|-- config.yaml
+|-- requirements-runtime.txt
+|-- requirements-dev.txt
+|-- dashboard/
+|-- realtime/
+|-- utils/
+|-- scripts/
+`-- runs/
 ```
 
 ## Quick Start
 
-### 1. Install Dependencies
+### 1. Bootstrap the environment
 
-```bash
-pip install -r requirements.txt
+```powershell
+./scripts/bootstrap.ps1
 ```
 
-### 2. Prepare Data
+### 2. Prepare the dataset
 
-**Option A: With MIT-BIH dataset (recommended)**
-1. Download from [Kaggle — ECG Heartbeat Categorization](https://www.kaggle.com/datasets/shayanfazeli/heartbeat)
-2. Place `mitbih_train.csv` and `mitbih_test.csv` in `./data/`
-3. Run partitioning:
+If `data/mitbih_train.csv` and `data/mitbih_test.csv` already exist:
 
-```bash
-python utils/prepare_data.py --num-clients 5 --alpha 0.5
+```powershell
+./.venv/Scripts/python.exe launcher.py prepare-data --profile single_machine
 ```
 
-**Option B: Synthetic data (for testing the pipeline)**
+For a pure pipeline test without the real dataset:
 
-```bash
-python utils/prepare_data.py --synthetic --num-clients 5
+```powershell
+./.venv/Scripts/python.exe launcher.py prepare-data --synthetic --profile single_machine
 ```
 
-### 3. Start Federated Training
+### 3. Run the single-laptop training workflow
 
-**Terminal 1 — Server:**
-```bash
-python server.py
+```powershell
+./.venv/Scripts/python.exe launcher.py train-local --profile single_machine --preset demo
 ```
 
-**Terminal 2, 3, 4 — Clients (one per terminal):**
-```bash
-python client.py --client-id 1
-python client.py --client-id 2
-python client.py --client-id 3
+Artifacts are written to:
+
+```text
+runs/<run_id>/
+|-- checkpoints/
+|-- logs/
+`-- manifests/
 ```
 
-Training starts automatically when `min_clients` (default: 3) are connected.
+### 4. Start the monitoring dashboard
 
-### 4. Real-Time Inference (after training)
-
-```bash
-python -m realtime.ecg_stream
+```powershell
+./.venv/Scripts/python.exe launcher.py serve-monitoring --profile single_machine
 ```
 
-Connect via WebSocket (`ws://localhost:8765`) and send ECG samples.
+Open:
 
-### 5. Docker Deployment
-
-```bash
-# Prepare data first
-python utils/prepare_data.py --num-clients 3
-
-# Build and run
-cd docker
-docker compose up --build
+```text
+http://127.0.0.1:8000
 ```
 
-## Configuration
+### 5. Run realtime serving and demo replay
 
-All settings in `config.yaml`:
-
-| Section | Key | Default | Description |
-|---------|-----|---------|-------------|
-| `federated.num_rounds` | — | 50 | Number of FL training rounds |
-| `federated.min_clients` | — | 3 | Minimum clients before training starts |
-| `training.local_epochs` | — | 3 | Epochs per client per FL round |
-| `training.learning_rate` | — | 0.001 | Adam optimizer learning rate |
-| `training.focal_loss_gamma` | — | 2.0 | Focal loss focusing parameter |
-| `data.dirichlet_alpha` | — | 0.5 | Non-IID heterogeneity (lower = more skew) |
-| `realtime.sampling_rate` | — | 360 | ECG sampling rate in Hz |
-| `realtime.confidence_threshold` | — | 0.8 | Minimum confidence for arrhythmia alert |
-| `realtime.consecutive_beats_alert` | — | 3 | Consecutive abnormal beats to trigger alarm |
-| `tls.enabled` | — | false | Enable gRPC-over-TLS |
-
-## Model Details
-
-**ECGResNet** — Compact 1D Residual CNN:
-- Input: Single-lead ECG heartbeat, 187 samples (0.52s at 360Hz)
-- Conv stem (1→32, k=7) → 3 residual blocks (32→32→64→128) → Global AvgPool → FC classifier
-- ~135K trainable parameters, ~0.5 MB
-- Batch normalization for FL stability under non-IID data
-- Dropout (0.3/0.2) for regularization with small per-client datasets
-
-**Expected performance** on MIT-BIH inter-patient split:
-- Overall accuracy: 94–97%
-- Macro F1: 82–88%
-- V-class sensitivity: 93–96%
-
-## Dataset
-
-Uses the **MIT-BIH Arrhythmia Database** (Kaggle preprocessed):
-- 87,554 training beats + 21,892 test beats
-- 187 samples per beat, single-lead (MLII)
-- 5 AAMI superclasses: N (82.8%), S (2.5%), V (6.6%), F (0.7%), Q (7.4%)
-- Non-IID partitioned across clients via Dirichlet distribution (α=0.5)
-
-## Real-Time Pipeline
-
-```
-ECG Device → WebSocket → Circular Buffer → R-Peak Detection → Beat Extraction
-                                                                      ↓
-   Dashboard ← WebSocket ← Alert Manager ← Inference Engine ← Normalization
+```powershell
+./.venv/Scripts/python.exe launcher.py serve-realtime --profile single_machine
+./.venv/Scripts/python.exe launcher.py demo-stream --duration 30
 ```
 
-- Latency: <5ms inference per beat on CPU
-- R-peak detection via NeuroKit2 (Hamilton/Pan-Tompkins)
-- Confidence thresholding + consecutive-beat voting reduces false alarms
-- Critical alerts (sustained V-class) broadcast to all connected dashboards
+### 6. Evaluate the best model
 
-## WebSocket API
+```powershell
+./.venv/Scripts/python.exe launcher.py evaluate --profile single_machine
+```
 
-| Message Type | Direction | Description |
-|---|---|---|
-| Binary (float32[]) | Client → Server | Raw ECG samples |
-| `{"type": "ecg_data", "samples": [...]}` | Client → Server | JSON-wrapped ECG data |
-| `{"type": "beat_classification", ...}` | Server → Client | Per-beat classification result |
-| `{"type": "arrhythmia_alert", ...}` | Server → Client | Clinical arrhythmia alert |
-| `{"type": "status"}` | Client → Server | Request server status |
-| `{"type": "reload_model"}` | Client → Server | Reload model after new FL round |
+## One Command Demo
 
-## License
+For a Windows demo-oriented flow:
 
-For research and educational purposes.
+```powershell
+./scripts/launch_local_demo.ps1
+```
+
+This launches:
+- the monitoring server
+- federated server + local clients
+- realtime inference server
+- demo ECG replay client
+
+## LAN Multi-Machine Workflow
+
+The same codebase can also run on a local network.
+
+### Server machine
+
+```powershell
+./scripts/start_lan_server.ps1
+```
+
+### Client machine
+
+```powershell
+./scripts/start_lan_client.ps1 -ClientId 1 -Server 192.168.1.10:8080
+```
+
+### Notes for LAN mode
+
+- open port `8080` for Flower
+- open port `8000` for monitoring if you want remote dashboard access
+- open port `8765` for realtime websocket access if needed
+- use TLS if you want encrypted local-network transport
+
+## Prediction CLI
+
+Beat-level local inference:
+
+```powershell
+./.venv/Scripts/python.exe predict.py --mode beat --sample-index 0
+```
+
+Session-level local inference:
+
+```powershell
+./.venv/Scripts/python.exe predict.py --mode session --sample-index 0 --session-length 12
+```
+
+File-based local inference:
+
+```powershell
+./.venv/Scripts/python.exe predict.py --mode session --input-file ./my_session.npy --patient-id demo_patient
+```
+
+## Monitoring API
+
+The dashboard uses these endpoints:
+- `GET /api/health`
+- `GET /api/sessions`
+- `GET /api/summary?session_id=<id>`
+- `GET /api/rounds?session_id=<id>`
+- `GET /api/alerts?session_id=<id>`
+- `GET /api/checkpoints?session_id=<id>`
+
+If no `session_id` is passed, the newest session is used.
+
+## Tests
+
+Run:
+
+```powershell
+./.venv/Scripts/python.exe -m unittest discover -s tests
+```
+
+## Scope
+
+Included in v1:
+- federated learning with local-only ECG data
+- single-machine demo flow
+- LAN-ready multi-machine support
+- patient/session summaries on top of beat predictions
+
+Not included in v1:
+- physical ECG hardware integration
+- secure aggregation
+- differential privacy
+- hospital-grade deployment/compliance

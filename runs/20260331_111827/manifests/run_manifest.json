@@ -1,0 +1,14 @@
+{
+  "run_id": "20260331_111827",
+  "run_dir": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827",
+  "checkpoints_dir": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\checkpoints",
+  "logs_dir": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\logs",
+  "metrics_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\logs\\server_metrics.csv",
+  "alerts_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\logs\\alerts.jsonl",
+  "manifest_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\manifests\\run_manifest.json",
+  "config_snapshot_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\manifests\\config_snapshot.yaml",
+  "best_checkpoint_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\checkpoints\\global_model_best.pt",
+  "final_model_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260331_111827\\checkpoints\\final_global_model.pth",
+  "status": "initialized",
+  "updated_at": "2026-03-31T05:48:27.744696Z"
+}
