@@ -46,6 +46,7 @@ class InferenceEngine:
         confidence_threshold: float = 0.8,
         consecutive_beats_alert: int = 3,
         device: Optional[torch.device] = None,
+        model: Optional[torch.nn.Module] = None,
     ):
         """
         Args:
@@ -54,6 +55,7 @@ class InferenceEngine:
             confidence_threshold: minimum softmax confidence to accept a prediction
             consecutive_beats_alert: number of consecutive abnormal beats to trigger alert
             device: compute device (auto-detect if None)
+            model: existing in-memory model (skips checkpoint loading if provided)
         """
         self.checkpoint_path = checkpoint_path
         self.num_classes = num_classes
@@ -62,10 +64,13 @@ class InferenceEngine:
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         # Initialize model
-        self.model = ECGResNet(num_classes=num_classes)
-        self._load_checkpoint()
-        self.model.to(self.device)
-        self.model.eval()
+        if model is not None:
+            self.model = model
+        else:
+            self.model = ECGResNet(num_classes=num_classes)
+            self._load_checkpoint()
+            self.model.to(self.device)
+            self.model.eval()
 
         # Sliding window of recent predictions for voting
         self.recent_predictions = deque(maxlen=10)

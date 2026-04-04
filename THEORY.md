@@ -9,21 +9,22 @@ This document explains the underlying theory, feature set, and internal file str
 │                    CENTRAL FL SERVER                        │
 │  ┌─────────────────────────────────────────────────────┐    │
 │  │  FedAvg Aggregation  │  Global Model Evaluation     │    │
-│  │  Model Checkpointing │  Metrics Logging (CSV)       │    │
+│  │  Model Checkpointing │  Federation Orchestrator UI  │    │
 │  └─────────────────────────────────────────────────────┘    │
 │              ▲ weights          │ global weights             │
+│              │ (REST/gRPC)      │                            │
 └──────────────┼──────────────────┼───────────────────────────┘
-               │    gRPC (TLS)    │
+               │                  │
     ┌──────────┴─────┬────────────┴──────┬──────────┐
     ▼                ▼                   ▼          ▼
 ┌────────┐    ┌────────┐          ┌────────┐  ┌────────┐
-│ECG     │    │ECG     │          │ECG     │  │ECG     │
-│Machine │    │Machine │          │Machine │  │Machine │
 │Client 1│    │Client 2│          │Client 3│  │Client N│
+│:8001   │    │:8002   │          │:8003   │  │        │
 │        │    │        │          │        │  │        │
-│Local   │    │Local   │          │Local   │  │Local   │
-│ResNet  │    │ResNet  │          │ResNet  │  │ResNet  │
+│Local FL│    │Local FL│          │Local FL│  │Local FL│
 │Training│    │Training│          │Training│  │Training│
+│   +    │    │   +    │          │   +    │  │   +    │
+│Local UI│    │Local UI│          │Local UI│  │Local UI│
 └────┬───┘    └────┬───┘          └────┬───┘  └────┬───┘
      │             │                   │            │
   Patient       Patient             Patient      Patient
@@ -32,55 +33,47 @@ This document explains the underlying theory, feature set, and internal file str
 ```
 
 ### Key Features
-- **Privacy-preserving**: Patient ECG data never leaves the local machine. Only model weights are communicated.
-- **5-class arrhythmia detection**: Normal (N), Supraventricular (S), Ventricular (V), Fusion (F), Unknown (Q) — AAMI standard.
+- **Strict Data Sovereignty (Privacy-First)**: Patient ECG data never leaves the local machine (hospital node). Only mathematical model weights are communicated to the central server.
+- **5-Class Arrhythmia Detection**: Normal (N), Supraventricular (S), Ventricular (V), Fusion (F), Unknown (Q) — AAMI standard.
 - **Compact 1D ResNet**: ~135K parameters (~0.5 MB), suitable for edge devices. 3 residual blocks with batch normalization.
-- **Focal Loss**: Handles severe class imbalance in MIT-BIH (82.8% Normal, 0.7% Fusion) by down-weighting easy examples.
-- **Real-time inference**: WebSocket server for live ECG streaming, R-peak detection, beat-by-beat classification in <5ms.
-- **Non-IID data handling**: Dirichlet distribution partitioning simulates realistic hospital data heterogeneity.
+- **Edge Inference & Real-time UI**: Each hospital node performs local inference on generated ECG streams and visually renders the results on an independent, isolated dashboard.
+- **Federation Command Center**: The central server functions *only* as a weights orchestrator and macroscopic status monitor. It does not ingest patient data.
 
-## File Structure & MVC Pattern
+## File Structure & Orchestration
 
-The codebase is logically organized using an **MVC (Model-View-Controller)** pattern conceptually adapted for a Machine Learning application:
+The codebase is organized into distributed microservices connected through the Flower protocol and local FastAPI instances.
 
 ### Directory Tree
 ```text
 FedHealth/
-├── client.py                    # Flower FL client (runs on each ECG machine)
+├── launcher.py                  # Unified launcher for demo multi-process runs
 ├── server.py                    # Flower FL server (central aggregation)
-├── config.yaml                  # All hyperparameters and settings
-├── requirements.txt             # Python dependencies
+├── monitoring_server.py         # Central dashboard server (Port 8000)
+├── hospital_node.py             # Converged edge node (training + inference + UI)
+├── client.py                    # Flower FL client class logic
+├── dashboard/
+│   ├── index.html               # Central UI (Reacts to /api/live_status)
+│   └── hospital_dash.html       # Local ICU Monitor UI
 ├── models/
 │   ├── ecg_resnet.py            # Neural network architecture
-│   └── losses.py                # Custom loss functions
-├── utils/
-│   ├── data_loader.py           # Data parsing & loader definitions
-│   ├── metrics.py               # Evaluation logic
-│   └── prepare_data.py          # Script to split dataset
+│   └── losses.py                # Focal Loss handling class imbalance
 ├── realtime/
-│   ├── ecg_stream.py            # Active streaming endpoints
-│   ├── beat_detector.py         # Waveform processors
-│   ├── inference_engine.py      # Connects stream to model
-│   └── alert_manager.py         # Triggers for dashboard
-└── ... (Docker, logs, checkpoints, certs)
+│   ├── inference_engine.py      # Executes inference using the loaded FL weights
+│   └── beat_detector.py         # R-Peak detection on ECG streams
+├── utils/
+│   ├── data_loader.py           # Loads distributed datasets into FL clients
+│   └── runtime.py               # Session/config helpers
+└── config.yaml                  # Federated Learning configurations
 ```
 
-### MVC Mapping
+### Component Roles
 
-- **Model (`models/`, `utils/`)**: 
-  Handles the data and business logic of our intelligence layer.
-  - `models/ecg_resnet.py` and `losses.py` represent the core data state processing (weights, topologies, loss calculation).
-  - `utils/data_loader.py` acts as the data access layer, loading from the local partitions into PyTorch models.
-
-- **View (`realtime/` WebSockets, `logs/`)**: 
-  Presents the data to the user/downstream systems.
-  - `realtime/ecg_stream.py` pushes real-time telemetry back over WebSockets natively to dashboard frontends.
-  - `realtime/alert_manager.py` structures alerts as final presentable view data.
-
-- **Controller (`server.py`, `client.py`, `realtime/inference_engine.py`)**: 
-  Coordinates interactions between the View and the Model.
-  - `server.py` and `client.py` orchestrate multi-agent training pipelines by pushing logic into the `models/` components based on FL events.
-  - `realtime/inference_engine.py` listens to the incoming streams, dispatches them to the `.pt` models, and routes outputs to the `alert_manager.py`.
+- **FL Server (`server.py`)**: Runs the central `flwr` server using the `FedAvg` strategy. It coordinates distributed training rounds.
+- **Monitoring Server (`monitoring_server.py`)**: Hosts the Central Federation Command Center on Port 8000. It reads summary metrics generated by `server.py` and probes hospital nodes for their local stats.
+- **Hospital Node (`hospital_node.py`)**: The powerhouse of the system. It runs 3 concurrent threads:
+    1. **FL Training**: Participates in rounds dictated by `server.py`.
+    2. **Inference Worker**: Generates an ECG stream, feeds it to `beat_detector.py`, runs `inference_engine.py` on the detected beats, and publishes stats to memory.
+    3. **Local Web UI (FastAPI)**: Serves `hospital_dash.html` and streams live ECG signals/confidence scores out of memory to the browser.
 
 ## Model Details
 
@@ -89,41 +82,33 @@ FedHealth/
 - Conv stem (1→32, k=7) → 3 residual blocks (32→32→64→128) → Global AvgPool → FC classifier
 - ~135K trainable parameters, ~0.5 MB
 - Batch normalization for FL stability under non-IID data
-- Dropout (0.3/0.2) for regularization with small per-client datasets
 
-**Expected performance** on MIT-BIH inter-patient split:
-- Overall accuracy: 94–97%
-- Macro F1: 82–88%
-- V-class sensitivity: 93–96%
+## Dataset & Partitioning
 
-## Dataset
+Uses the **MIT-BIH Arrhythmia Database** (Kaggle preprocessed format):
+- 87,554 training beats + 21,892 test beats.
+- Highly imbalanced (82.8% Normal, 0.7% Fusion). Addressed using **Focal Loss** locally on clients.
+- Non-IID Dirichlet partitioning simulates variation in clinic demographics.
 
-Uses the **MIT-BIH Arrhythmia Database** (Kaggle preprocessed):
-- 87,554 training beats + 21,892 test beats
-- 187 samples per beat, single-lead (MLII)
-- 5 AAMI superclasses: N (82.8%), S (2.5%), V (6.6%), F (0.7%), Q (7.4%)
-- Non-IID partitioned across clients via Dirichlet distribution (α=0.5)
+## Edge Monitoring Pipeline
 
-## Real-Time Pipeline
+The live data flow happening inside *each* independent hospital node:
 
 ```text
-ECG Device → WebSocket → Circular Buffer → R-Peak Detection → Beat Extraction
-                                                                      ↓
-   Dashboard ← WebSocket ← Alert Manager ← Inference Engine ← Normalization
+Synthetic Signal Generator (generate_ecg_buffer)
+        │
+        ▼
+   ECG_BUFFER  ───────────────────────►  FastAPI (/api/ecg_stream)  ──►  Canvas UI 
+        │                                                                (Draw Signal)
+        ▼
+   BeatDetector (find R-peaks)
+        │
+        ▼
+   InferenceEngine (classify beat)
+        │
+        ▼
+   LATEST_RESULT  ────────────────────►  FastAPI (/api/live_status) ──►  Dashboard UI
+   (Confidence, Class, Stats)                                            (Gauge, Stats)
 ```
 
-- Latency: <5ms inference per beat on CPU
-- R-peak detection via NeuroKit2 (Hamilton/Pan-Tompkins)
-- Confidence thresholding + consecutive-beat voting reduces false alarms
-- Critical alerts (sustained V-class) broadcast to all connected dashboards
-
-### WebSocket API
-
-| Message Type | Direction | Description |
-|---|---|---|
-| Binary (float32[]) | Client → Server | Raw ECG samples |
-| `{"type": "ecg_data", "samples": [...]}` | Client → Server | JSON-wrapped ECG data |
-| `{"type": "beat_classification"}` | Server → Client | Per-beat classification result |
-| `{"type": "arrhythmia_alert"}` | Server → Client | Clinical arrhythmia alert |
-| `{"type": "status"}` | Client → Server | Request server status |
-| `{"type": "reload_model"}` | Client → Server | Reload model after new FL round |
+No remote data calls are required. High-frequency telemetry (ECG canvas redrawing) executes safely over `localhost` without transmitting over the wide area network or violating FL privacy boundaries.

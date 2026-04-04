@@ -1,0 +1,12 @@
+INFO:     Started server process [31060]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63097 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63097 - "GET /api/rounds?limit=100&session_id=20260404_125600 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61208 - "GET /api/alerts?limit=50&session_id=20260404_125600 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58730 - "GET /api/summary?session_id=20260404_125600 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [31060]

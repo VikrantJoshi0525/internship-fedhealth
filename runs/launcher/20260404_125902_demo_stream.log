@@ -1,0 +1,68 @@
+[DemoClient] Connecting to ws://localhost:8765 ...
+Traceback (most recent call last):
+  File "D:\development_files\Inhouse_project\FedHealth\demo_ecg_client.py", line 205, in <module>
+    main()
+    ~~~~^^
+  File "D:\development_files\Inhouse_project\FedHealth\demo_ecg_client.py", line 193, in main
+    asyncio.run(
+    ~~~~~~~~~~~^
+        stream_ecg(
+        ^^^^^^^^^^^
+    ...<5 lines>...
+        )
+        ^
+    )
+    ^
+  File "C:\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Python313\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\development_files\Inhouse_project\FedHealth\demo_ecg_client.py", line 54, in stream_ecg
+    async with websockets.connect(uri) as ws:
+               ~~~~~~~~~~~~~~~~~~^^^^^
+  File "D:\development_files\Inhouse_project\FedHealth\.venv\Lib\site-packages\websockets\asyncio\client.py", line 590, in __aenter__
+    return await self
+           ^^^^^^^^^^
+  File "D:\development_files\Inhouse_project\FedHealth\.venv\Lib\site-packages\websockets\asyncio\client.py", line 544, in __await_impl__
+    self.connection = await self.create_connection()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\development_files\Inhouse_project\FedHealth\.venv\Lib\site-packages\websockets\asyncio\client.py", line 470, in create_connection
+    _, connection = await loop.create_connection(factory, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\asyncio\base_events.py", line 1171, in create_connection
+    raise exceptions[0]
+  File "C:\Python313\Lib\asyncio\base_events.py", line 1141, in create_connection
+    sock = await self._connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+        exceptions, addrinfo, laddr_infos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\asyncio\base_events.py", line 1044, in _connect_sock
+    await self.sock_connect(sock, address)
+  File "C:\Python313\Lib\asyncio\proactor_events.py", line 726, in sock_connect
+    return await self._proactor.connect(sock, address)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\asyncio\windows_events.py", line 804, in _poll
+    value = callback(transferred, key, ov)
+  File "C:\Python313\Lib\asyncio\windows_events.py", line 600, in finish_connect
+    ov.getresult()
+    ~~~~~~~~~~~~^^
+ConnectionRefusedError: [WinError 1225] The remote computer refused the network connection
+Traceback (most recent call last):
+  File "D:\development_files\Inhouse_project\FedHealth\launcher.py", line 369, in <module>
+    main()
+    ~~~~^^
+  File "D:\development_files\Inhouse_project\FedHealth\launcher.py", line 365, in main
+    args.func(args)
+    ~~~~~~~~~^^^^^^
+  File "D:\development_files\Inhouse_project\FedHealth\launcher.py", line 194, in command_demo_stream
+    subprocess.run(command, check=True, cwd=Path(__file__).resolve().parent)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\development_files\\Inhouse_project\\FedHealth\\.venv\\Scripts\\python.exe', 'demo_ecg_client.py', '--duration', '30.0']' returned non-zero exit status 1.

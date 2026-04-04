@@ -214,6 +214,24 @@ async def get_alerts(
     alerts = _load_alerts(manifest.get("alerts_path", ""), limit=limit)
     return {"count": len(alerts), "session_id": manifest.get("run_id"), "alerts": alerts}
 
+from fastapi import Request
+
+@app.post("/api/alerts")
+async def post_alert(request: Request, session_id: Optional[str] = None) -> Dict[str, Any]:
+    manifest = _load_session_manifest(session_id)
+    alerts_path = Path(manifest.get("alerts_path", ""))
+    if not alerts_path.parent.exists():
+        alerts_path.parent.mkdir(parents=True, exist_ok=True)
+        
+    payload = await request.json()
+    if "timestamp" not in payload:
+        payload["timestamp"] = datetime.utcnow().isoformat() + "Z"
+        
+    with alerts_path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(payload) + "\n")
+        
+    return {"status": "ok"}
+
 
 @app.get("/api/checkpoints")
 async def get_checkpoints(session_id: Optional[str] = None) -> Dict[str, Any]:

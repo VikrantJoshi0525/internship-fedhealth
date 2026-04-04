@@ -3,79 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FedHealth Dashboard</title>
+  <title>FedHealth Overview</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="/static/styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <header>
-    <h1>FedHealth Dashboard</h1>
-    <div id="session-selector-container">
-      <label for="session-selector">Select Training Session:</label>
-      <select id="session-selector"></select>
-    </div>
-  </header>
-
-  <main>
-    <section id="summary" class="card">
-      <div id="summary-content">
-        <p>Loading summary...</p>
+  <div class="mesh-background"></div>
+  
+  <div class="dashboard-wrapper">
+    <header class="glass-header">
+      <div class="header-left">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <h1>FedHealth Intelligence</h1>
+          <p class="subtitle">Federation Orchestrator — Privacy-First ML</p>
+        </div>
       </div>
-    </section>
-
-    <section id="charts" class="card">
-      <h2>Global Model Performance</h2>
-      <p class="section-help">Metrics evaluated on the central test set after each federated round.</p>
-      <div class="chart-container">
-        <canvas id="accuracyChart"></canvas>
+      <div class="header-right">
+        <div class="session-selector-pane">
+          <span class="status-pulse glow-active"></span>
+          <select id="session-selector" title="Select Training Session"></select>
+        </div>
       </div>
-      <div class="chart-container">
-        <canvas id="macroF1Chart"></canvas>
-      </div>
-    </section>
+    </header>
 
-    <section id="rounds" class="card">
-      <h2>Round Details</h2>
-      <p class="section-help">Detailed test metrics for each completed round (latest first).</p>
-      <div class="table-container">
-        <table id="rounds-table">
-          <thead>
-            <tr id="rounds-header-row"></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+    <main class="dashboard-grid">
+      
+      <!-- Primary Assessment (Left content) -->
+      <div class="grid-primary" style="grid-column: 1 / -1;">
+        
+        <!-- Summary Cards Array -->
+        <section class="summary-section" id="summary-content">
+          <!-- Populated by app.js -->
+        </section>
 
-    <section id="alerts" class="card">
-      <h2>Real-time Arrhythmia Alerts</h2>
-      <p class="section-help">Live alerts from connected ECG streaming clients (latest first).</p>
-      <div class="table-container">
-        <table id="alerts-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Patient</th>
-              <th>Class</th>
-              <th>Severity</th>
-              <th>Message</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+        <!-- Retrain Trigger & Global Status -->
+        <section class="control-section glass-card" style="margin-top: 1.5rem; text-align: center; padding: 2rem;">
+          <h2 style="font-size: 1.75rem; margin-bottom: 0.5rem;">Global Network Weights Status</h2>
+          <p class="text-muted" style="margin-bottom: 1.5rem;">The central orchestrator is currently aggregating intelligence from edge nodes.</p>
+          <button id="btn-retrain" class="premium-button">
+            TRIGGER GLOBAL RETRAINING
+            <svg style="margin-left:8px; vertical-align:middle;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+          </button>
+          <div id="retrain-status" style="margin-top: 1rem; color: var(--accent-green); height: 1.5rem; font-weight: 500;"></div>
+        </section>
 
-  <footer>
-    <span>FedHealth &middot; Real-time Federated Learning for Healthcare</span>
-  </footer>
+        <!-- Active Connect Patients Flow -->
+        <section class="patients-section glass-card" style="margin-top: 1.5rem;">
+          <header class="card-header">
+            <h2>Federated Hospital Endpoints</h2>
+            <p class="section-desc">Active institutional models ready for aggregation.</p>
+          </header>
+          <div class="federation-grid" id="patients-grid">
+            <p class="text-muted text-sm">Waiting for edge connections...</p>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

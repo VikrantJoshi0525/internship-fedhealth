@@ -1,0 +1,194 @@
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.server.start_server() is deprecated.
+	Instead, use the `flower-superlink` CLI command to start a SuperLink as shown below:
+
+		$ flower-superlink --insecure
+
+	To view usage and all available options, run:
+
+		$ flower-superlink --help
+
+	Using `start_server()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[92mINFO [0m:      Starting Flower server, config: num_rounds=3, no round_timeout
+[92mINFO [0m:      Flower ECE: gRPC server running (3 rounds), SSL is disabled
+[92mINFO [0m:      [INIT]
+[92mINFO [0m:      Using initial global parameters provided by strategy
+[92mINFO [0m:      Starting evaluation of initial global parameters
+[92mINFO [0m:      initial parameters (loss, other metrics): 3.683585760116577, {'accuracy': 0.074, 'macro_f1': 0.027560521415270017, 'weighted_f1': 0.010197392923649906, 'precision_N': 0.0, 'recall_N': 0.0, 'f1_N': 0.0, 'precision_S': 0.0, 'recall_S': 0.0, 'f1_S': 0.0, 'precision_V': 0.074, 'recall_V': 1.0, 'f1_V': 0.1378026070763501, 'precision_F': 0.0, 'recall_F': 0.0, 'f1_F': 0.0, 'precision_Q': 0.0, 'recall_Q': 0.0, 'f1_Q': 0.0, 'loss': 3.683585760116577}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 1]
+[92mINFO [0m:      configure_fit: strategy sampled 3 clients (out of 3)
+[92mINFO [0m:      aggregate_fit: received 3 results and 0 failures
+[92mINFO [0m:      fit progress: (1, 4.379945598602295, {'accuracy': 0.078, 'macro_f1': 0.02894248608534323, 'weighted_f1': 0.011287569573283859, 'precision_N': 0.0, 'recall_N': 0.0, 'f1_N': 0.0, 'precision_S': 0.0, 'recall_S': 0.0, 'f1_S': 0.0, 'precision_V': 0.0, 'recall_V': 0.0, 'f1_V': 0.0, 'precision_F': 0.0, 'recall_F': 0.0, 'f1_F': 0.0, 'precision_Q': 0.078, 'recall_Q': 1.0, 'f1_Q': 0.14471243042671614, 'loss': 4.379945598602295}, 14.139668799999981)
+[92mINFO [0m:      configure_evaluate: strategy sampled 3 clients (out of 3)
+[92mINFO [0m:      aggregate_evaluate: received 3 results and 0 failures
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 2]
+[92mINFO [0m:      configure_fit: strategy sampled 3 clients (out of 3)
+[92mINFO [0m:      aggregate_fit: received 3 results and 0 failures
+[92mINFO [0m:      fit progress: (2, 2.537931920051575, {'accuracy': 0.367, 'macro_f1': 0.28630097831879464, 'weighted_f1': 0.43392758993507846, 'precision_N': 0.8847583643122676, 'recall_N': 0.28743961352657005, 'f1_N': 0.43391066545123064, 'precision_S': 0.0, 'recall_S': 0.0, 'f1_S': 0.0, 'precision_V': 0.9272727272727272, 'recall_V': 0.6891891891891891, 'f1_V': 0.7906976744186046, 'precision_F': 0.0, 'recall_F': 0.0, 'f1_F': 0.0, 'precision_Q': 0.11538461538461539, 'recall_Q': 1.0, 'f1_Q': 0.20689655172413793, 'loss': 2.537931920051575}, 17.86934969999993)
+[92mINFO [0m:      configure_evaluate: strategy sampled 3 clients (out of 3)
+[92mINFO [0m:      aggregate_evaluate: received 3 results and 0 failures
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 3]
+[92mINFO [0m:      configure_fit: strategy sampled 3 clients (out of 3)
+[92mINFO [0m:      aggregate_fit: received 3 results and 0 failures
+[92mINFO [0m:      fit progress: (3, 1.3018853158950805, {'accuracy': 0.976, 'macro_f1': 0.5708900825872119, 'weighted_f1': 0.967328192999591, 'precision_N': 1.0, 'recall_N': 0.9951690821256038, 'f1_N': 0.9975786924939467, 'precision_S': 0.0, 'recall_S': 0.0, 'f1_S': 0.0, 'precision_V': 0.7789473684210526, 'recall_V': 1.0, 'f1_V': 0.8757396449704142, 'precision_F': 0.0, 'recall_F': 0.0, 'f1_F': 0.0, 'precision_Q': 0.9629629629629629, 'recall_Q': 1.0, 'f1_Q': 0.9811320754716981, 'loss': 1.3018853158950805}, 21.91879770000014)
+[92mINFO [0m:      configure_evaluate: strategy sampled 3 clients (out of 3)
+[92mINFO [0m:      aggregate_evaluate: received 3 results and 0 failures
+[92mINFO [0m:      
+[92mINFO [0m:      [SUMMARY]
+[92mINFO [0m:      Run finished 3 round(s) in 22.18s
+[92mINFO [0m:      	History (loss, distributed):
+[92mINFO [0m:      		round 1: 2.8093093633651733
+[92mINFO [0m:      		round 2: 1.54605370759964
+[92mINFO [0m:      		round 3: 1.0327833692232768
+[92mINFO [0m:      	History (loss, centralized):
+[92mINFO [0m:      		round 0: 3.683585760116577
+[92mINFO [0m:      		round 1: 4.379945598602295
+[92mINFO [0m:      		round 2: 2.537931920051575
+[92mINFO [0m:      		round 3: 1.3018853158950805
+[92mINFO [0m:      	History (metrics, distributed, fit):
+[92mINFO [0m:      	{'train_accuracy': [(1, 0.7033333333333334),
+[92mINFO [0m:      	                    (2, 0.94875),
+[92mINFO [0m:      	                    (3, 0.9502083333333333)],
+[92mINFO [0m:      	 'train_loss': [(1, 4.737824114958445),
+[92mINFO [0m:      	                (2, 2.4107367326815923),
+[92mINFO [0m:      	                (3, 1.4588610530893007)]}
+[92mINFO [0m:      	History (metrics, distributed, evaluate):
+[92mINFO [0m:      	{'client_avg_accuracy': [(1, 0.0775), (2, 0.36), (3, 0.9708333333333333)],
+[92mINFO [0m:      	 'client_avg_macro_f1': [(1, 0.045205688835324886),
+[92mINFO [0m:      	                         (2, 0.2597717180145648),
+[92mINFO [0m:      	                         (3, 0.6329898576487936)],
+[92mINFO [0m:      	 'client_avg_weighted_f1': [(1, 0.018142238704943452),
+[92mINFO [0m:      	                            (2, 0.4414999847937612),
+[92mINFO [0m:      	                            (3, 0.9720802396406081)]}
+[92mINFO [0m:      	History (metrics, centralized):
+[92mINFO [0m:      	{'accuracy': [(0, 0.074), (1, 0.078), (2, 0.367), (3, 0.976)],
+[92mINFO [0m:      	 'f1_F': [(0, 0.0), (1, 0.0), (2, 0.0), (3, 0.0)],
+[92mINFO [0m:      	 'f1_N': [(0, 0.0),
+[92mINFO [0m:      	          (1, 0.0),
+[92mINFO [0m:      	          (2, 0.43391066545123064),
+[92mINFO [0m:      	          (3, 0.9975786924939467)],
+[92mINFO [0m:      	 'f1_Q': [(0, 0.0),
+[92mINFO [0m:      	          (1, 0.14471243042671614),
+[92mINFO [0m:      	          (2, 0.20689655172413793),
+[92mINFO [0m:      	          (3, 0.9811320754716981)],
+[92mINFO [0m:      	 'f1_S': [(0, 0.0), (1, 0.0), (2, 0.0), (3, 0.0)],
+[92mINFO [0m:      	 'f1_V': [(0, 0.1378026070763501),
+[92mINFO [0m:      	          (1, 0.0),
+[92mINFO [0m:      	          (2, 0.7906976744186046),
+[92mINFO [0m:      	          (3, 0.8757396449704142)],
+[92mINFO [0m:      	 'loss': [(0, 3.683585760116577),
+[92mINFO [0m:      	          (1, 4.379945598602295),
+[92mINFO [0m:      	          (2, 2.537931920051575),
+[92mINFO [0m:      	          (3, 1.3018853158950805)],
+[92mINFO [0m:      	 'macro_f1': [(0, 0.027560521415270017),
+[92mINFO [0m:      	              (1, 0.02894248608534323),
+[92mINFO [0m:      	              (2, 0.28630097831879464),
+[92mINFO [0m:      	              (3, 0.5708900825872119)],
+[92mINFO [0m:      	 'precision_F': [(0, 0.0), (1, 0.0), (2, 0.0), (3, 0.0)],
+[92mINFO [0m:      	 'precision_N': [(0, 0.0), (1, 0.0), (2, 0.8847583643122676), (3, 1.0)],
+[92mINFO [0m:      	 'precision_Q': [(0, 0.0),
+[92mINFO [0m:      	                 (1, 0.078),
+[92mINFO [0m:      	                 (2, 0.11538461538461539),
+[92mINFO [0m:      	                 (3, 0.9629629629629629)],
+[92mINFO [0m:      	 'precision_S': [(0, 0.0), (1, 0.0), (2, 0.0), (3, 0.0)],
+[92mINFO [0m:      	 'precision_V': [(0, 0.074),
+[92mINFO [0m:      	                 (1, 0.0),
+[92mINFO [0m:      	                 (2, 0.9272727272727272),
+[92mINFO [0m:      	                 (3, 0.7789473684210526)],
+[92mINFO [0m:      	 'recall_F': [(0, 0.0), (1, 0.0), (2, 0.0), (3, 0.0)],
+[92mINFO [0m:      	 'recall_N': [(0, 0.0),
+[92mINFO [0m:      	              (1, 0.0),
+[92mINFO [0m:      	              (2, 0.28743961352657005),
+[92mINFO [0m:      	              (3, 0.9951690821256038)],
+[92mINFO [0m:      	 'recall_Q': [(0, 0.0), (1, 1.0), (2, 1.0), (3, 1.0)],
+[92mINFO [0m:      	 'recall_S': [(0, 0.0), (1, 0.0), (2, 0.0), (3, 0.0)],
+[92mINFO [0m:      	 'recall_V': [(0, 1.0), (1, 0.0), (2, 0.6891891891891891), (3, 1.0)],
+[92mINFO [0m:      	 'weighted_f1': [(0, 0.010197392923649906),
+[92mINFO [0m:      	                 (1, 0.011287569573283859),
+[92mINFO [0m:      	                 (2, 0.43392758993507846),
+[92mINFO [0m:      	                 (3, 0.967328192999591)]}
+[92mINFO [0m:      
+============================================================
+ FedHealth - Federated Learning Server
+ Profile: single_machine
+ Address: 0.0.0.0:8080
+ Rounds: 3 | Min clients: 3
+ Run dir: D:\development_files\Inhouse_project\FedHealth\runs\20260404_132614
+============================================================
+[Server] Global model parameters: 135,749
+[Server] Loaded test set: 1000 samples
+[Server] Test distribution: N: 828 (82.8%), S: 16 (1.6%), V: 74 (7.4%), F: 4 (0.4%), Q: 78 (7.8%)
+
+[Server] Starting federated learning server...
+[Server] Waiting for 3 clients to connect...
+
+
+============================================================
+ [Server] Round 0 - Global Model Evaluation
+============================================================
+  Accuracy:    0.0740
+  Macro F1:    0.0276
+  Weighted F1: 0.0102
+  Per-class F1: N=0.000  S=0.000  V=0.138  F=0.000  Q=0.000  
+  Confusion Matrix:
+              N       S       V       F       Q
+     ------------------------------------------
+    N |       0       0     828       0       0
+    S |       0       0      16       0       0
+    V |       0       0      74       0       0
+    F |       0       0       4       0       0
+    Q |       0       0      78       0       0
+
+  >> New best model! Macro-F1: 0.0276
+  [Aggregated] Train Loss: 4.7378, Train Acc: 0.7033
+
+============================================================
+ [Server] Round 1 - Global Model Evaluation
+============================================================
+  Accuracy:    0.0780
+  Macro F1:    0.0289
+  Weighted F1: 0.0113
+  Per-class F1: N=0.000  S=0.000  V=0.000  F=0.000  Q=0.145  
+  Confusion Matrix:
+              N       S       V       F       Q
+     ------------------------------------------
+    N |       0       0       0       0     828
+    S |       0       0       0       0      16
+    V |       0       0       0       0      74
+    F |       0       0       0       0       4
+    Q |       0       0       0       0      78
+
+  >> New best model! Macro-F1: 0.0289
+  [Aggregated] Train Loss: 2.4107, Train Acc: 0.9487
+
+============================================================
+ [Server] Round 2 - Global Model Evaluation
+============================================================
+  Accuracy:    0.3670
+  Macro F1:    0.2863
+  Weighted F1: 0.4339
+  Per-class F1: N=0.434  S=0.000  V=0.791  F=0.000  Q=0.207  
+  >> New best model! Macro-F1: 0.2863
+  [Aggregated] Train Loss: 1.4589, Train Acc: 0.9502
+
+============================================================
+ [Server] Round 3 - Global Model Evaluation
+============================================================
+  Accuracy:    0.9760
+  Macro F1:    0.5709
+  Weighted F1: 0.9673
+  Per-class F1: N=0.998  S=0.000  V=0.876  F=0.000  Q=0.981  
+  >> New best model! Macro-F1: 0.5709
+
+============================================================
+ [Server] Federated learning completed
+ Best model: D:\development_files\Inhouse_project\FedHealth\runs\20260404_132614\checkpoints\global_model_best.pt
+ Final model: D:\development_files\Inhouse_project\FedHealth\runs\20260404_132614\checkpoints\final_global_model.pth
+ Metrics log: D:\development_files\Inhouse_project\FedHealth\runs\20260404_132614\logs\server_metrics.csv
+============================================================

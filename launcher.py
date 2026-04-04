@@ -135,13 +135,15 @@ def command_train_local(args) -> None:
         time.sleep(float(cfg.get("launcher", {}).get("startup_grace_seconds", 4.0)))
         for client_id in range(1, client_count + 1):
             client_cmd = _base_command() + [
-                "client.py",
+                "hospital_node.py",
                 "--config",
                 args.config,
                 "--client-id",
                 str(client_id),
                 "--server",
                 server_address,
+                "--session",
+                run_context.run_id,
             ]
             if args.profile:
                 client_cmd += ["--profile", args.profile]
@@ -236,30 +238,11 @@ def command_launch_all(args) -> None:
         )
         command_train_local(train_args)
 
+        # Legacy Real-time WebSocket architecture deprecated in favor of Hospital Node Edge Compute.
         if args.with_realtime:
-            realtime_cmd = _base_command() + [
-                "launcher.py",
-                "serve-realtime",
-                "--config",
-                args.config,
-                "--run-dir",
-                run_context.run_dir,
-            ]
-            if args.profile:
-                realtime_cmd += ["--profile", args.profile]
-            if args.preset:
-                realtime_cmd += ["--preset", args.preset]
-            processes.append(_spawn(realtime_cmd, project_root, Path(log_root) / f"{run_context.run_id}_realtime.log"))
-            time.sleep(3)
-
+            print("[launcher] ignoring legacy --with-realtime flag (Migrated to Edge Telemetry)")
         if args.with_demo_stream:
-            demo_cmd = _base_command() + [
-                "launcher.py",
-                "demo-stream",
-                "--duration",
-                str(args.demo_duration),
-            ]
-            processes.append(_spawn(demo_cmd, project_root, Path(log_root) / f"{run_context.run_id}_demo_stream.log"))
+            print("[launcher] ignoring legacy --with-demo-stream flag (Migrated to Edge Telemetry)")
 
         print(f"[launcher] dashboard should be available at {cfg.get('launcher', {}).get('monitoring_url', 'http://127.0.0.1:8000')}")
         while processes:

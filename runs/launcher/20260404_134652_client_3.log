@@ -1,0 +1,62 @@
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_numpy_client() is deprecated. 
+	Instead, use `flwr.client.start_client()` by ensuring you first call the `.to_client()` method as shown below: 
+	flwr.client.start_client(
+		server_address='<IP>:<PORT>',
+		client=FlowerClient().to_client(), # <-- where FlowerClient is of type flwr.client.NumPyClient object
+	)
+	Using `start_numpy_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_client() is deprecated.
+	Instead, use the `flower-supernode` CLI command to start a SuperNode as shown below:
+
+		$ flower-supernode --insecure --superlink='<IP>:<PORT>'
+
+	To view all available options, run:
+
+		$ flower-supernode --help
+
+	Using `start_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 3538623f-8f9b-4a87-8406-06e36537bc33
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 2ede841e-dc59-4d4d-8d61-3dbab665672b
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 0d4df567-0276-40e9-bceb-f4cc5cbe9bb5
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 4cf6f9f0-0a9f-4c45-a2a2-29f98443f922
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 713b6a8b-0b00-4b37-b59c-e817bb587b55
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message e925cd10-f1c0-4fa9-8229-54b33e998fd6
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: reconnect message 3ac7ccc1-91e4-46ee-b541-aeed5d186e5c
+[92mINFO [0m:      Disconnect and shut down
+============================================================
+ FedHealth ECG Client - ID: 3
+ Profile: single_machine
+ Server: 127.0.0.1:8080
+ Local epochs: 1 | Batch size: 64
+============================================================
+[Client 3] Loaded 2000 samples
+[Client 3] Distribution: N: 1710 (85.5%), S: 1 (0.1%), V: 124 (6.2%), Q: 165 (8.2%)
+[Client 3] Model parameters: 135,749
+[Client 3] Training - Loss: 3.0245, Acc: 0.7969
+[Client 3] Evaluation - Loss: 2.3179, Acc: 0.0575, Macro-F1: 0.0362
+[Client 3] Training - Loss: 2.7560, Acc: 0.9825
+[Client 3] Evaluation - Loss: 1.1380, Acc: 0.1350, Macro-F1: 0.2122
+[Client 3] Training - Loss: 1.0925, Acc: 0.9944
+[Client 3] Evaluation - Loss: 0.1337, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Federated learning completed.

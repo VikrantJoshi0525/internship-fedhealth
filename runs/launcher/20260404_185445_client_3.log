@@ -1,0 +1,434 @@
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_numpy_client() is deprecated. 
+	Instead, use `flwr.client.start_client()` by ensuring you first call the `.to_client()` method as shown below: 
+	flwr.client.start_client(
+		server_address='<IP>:<PORT>',
+		client=FlowerClient().to_client(), # <-- where FlowerClient is of type flwr.client.NumPyClient object
+	)
+	Using `start_numpy_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_client() is deprecated.
+	Instead, use the `flower-supernode` CLI command to start a SuperNode as shown below:
+
+		$ flower-supernode --insecure --superlink='<IP>:<PORT>'
+
+	To view all available options, run:
+
+		$ flower-supernode --help
+
+	Using `start_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 50f8eb8c-b973-4aed-9ada-4568a80cc5a0
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 740f04d9-edf5-4ea4-95ad-d9f4d1e30903
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 6deaf241-89df-411b-9f16-1966ebe79650
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 5a3803cf-c6b8-4b70-9dab-50c864da7484
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 64f03213-6fe1-4c3c-ae8f-443be3eeedbe
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message ec68e239-8cb2-4526-9b66-25bdc51aeb32
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 7ce1c63c-fc15-4d94-af73-cc5258d91e71
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message a1e90418-78e8-473f-8b7a-f7ae46c72be6
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message e528b740-872d-4163-99dd-fd95ad08b35e
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 865adbf6-1b5e-4b5b-b4c4-fcb1859efd25
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message a64b4cfd-08e2-46c4-b932-5cd82f395637
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message d6f70bcc-d1d0-478b-a1f3-87cc766e25ef
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 82f000d9-cc52-4b5b-97f0-46418d4f2114
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 20c3e0ae-fae9-4eb5-94c1-21843f096df5
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message d602851b-bd37-4caa-b443-9d8cb5d82714
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 8f1fad02-ae4c-4d79-a9ce-70ab3f538a9d
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 27aad199-361c-4463-ab70-8710631cbe33
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message aaf3b988-7091-4edd-b249-32623b462ac7
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 8da2b3d3-b7db-4738-9e30-4058e2808932
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message d37ed40c-2fa6-4841-bd26-7748a0e49dc3
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 676c445f-ba04-4a1d-86d0-a905d62b37a0
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message a27f4918-a39e-4bce-b03f-65e6fdef4ad4
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message c6bde962-4bdb-4866-9cfe-1f8fac8abcb9
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 2c211729-9247-4abb-b100-238f783594e2
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 2ca43675-6198-4637-99f2-dcaed4e52699
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c4cc6c37-aa1d-4d82-ac33-60547dd153ba
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 51210119-d681-4c82-88db-da93c5cf70d1
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 5dffca20-507c-47db-b9d7-626c79394b96
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 93d7343e-60ed-4d74-a4e0-85af2851c5d1
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 76ec3ad4-c048-4051-8ae7-a00c7efce612
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 75b3c2db-e913-4254-8b97-65d933b89ff7
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c8d7e694-0da6-4b64-ab82-c1c792dfa05c
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message cf25a09f-4f29-4550-a16a-0678d88a30df
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message e4ed3110-e3ee-468f-bf2c-3ef222dc2a03
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message feed64c3-e16f-41b7-aa9c-7c10fc6ebb36
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c1351f99-e55e-44f7-9a6b-434e2149f713
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message e4f7b0f6-27e0-4946-b08a-1f321dc17341
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message a2b3337f-c2e0-4226-8aeb-798a8422606c
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message ba589294-dd53-44a0-bdd0-b7fdbadfbaa9
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message f6c2fbad-7909-4196-9d3d-50c0ea01ac32
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 67053550-b5c7-408c-935b-a60464aba119
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message eb8d7400-d650-4a2f-869c-fae916ba3c14
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 6c2fb1c4-5eaa-4b3c-9d14-f8777746b1d8
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message ecd6abc4-b7ad-4176-b81f-1ee51a0d8762
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 3c621bab-8bfc-4cfe-904e-ce263cc26771
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message ba76c541-fcbf-45bd-894d-1b692c65f760
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 2be32794-85c1-4739-8500-94fa738d14ad
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 19cbfce4-f4f1-46fa-a24d-f1db6a0f66dc
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 982acfd3-de4a-4bf3-b422-cc7750701873
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 9c735a06-a2b9-4ae7-b019-e9d2903055c0
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 983bea04-8c1c-4499-96e9-d7710887bef9
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 22b3ef09-0229-47e7-b7b1-cdafb3e708e6
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 882cffd8-91db-4745-977e-630703dd7435
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 5d4a127a-619c-4fbe-beae-6c1ee07529ab
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 0d191334-9ac4-4c46-a9c0-a2d1daaf1645
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 9e9b9317-134e-4d1f-9b63-e64680317563
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 5880bdf1-ac0e-4a6c-a0ce-e45dd78c6a1e
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c94ec0cb-aaa0-4b42-804b-07f34c7a1d63
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message f555c5ee-0e9a-4f0d-9ebe-c94a3044b12d
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c1a65858-8b06-400c-895e-5bd580adbf1f
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message ca5d14df-e7f4-402c-b295-a3c1663e3d0e
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 245435ed-01d4-4dc4-be92-7dbd024d43b3
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message ed955475-fd34-4fd7-80f4-502f6ef1d3d5
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c8586c9e-96b1-41df-882d-1034895b3b2e
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 7ced51be-a892-4110-9e86-3111b5e72810
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 02748047-d833-46ee-ad99-360bb834859d
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 0e4a6b9b-11f3-4966-aa7a-876010d7cea4
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message bb15bf28-a29b-4082-8483-bd311a9c9f60
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 0490f892-4af9-451a-bff1-818f9c008ba7
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message a95abd44-6d33-4c00-87ee-d305d7a4b575
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 60c69a6b-9463-43c8-ad9e-daafb51a4afe
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 50e45919-e839-48b9-bb31-222fca931ae1
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 40ea29b5-bfe4-480f-8d16-46865d06bd5a
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 9625d430-ee66-4b99-96d6-727d052d2d5d
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 4ffb3cbe-533f-4ce4-9e6f-9cdd667eb665
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 8449b067-a2de-4bbf-b738-e896bececbf7
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 5bba5a91-c3db-425b-a606-a7218179092f
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 5471dd53-f499-4f88-90ed-2f649d54f4a4
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 2ed0cad3-8869-42ca-a340-90bc8833f7c6
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 591840e1-e005-498f-9bf9-ddf7069a0882
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 4d32d6aa-0860-46ce-8f11-4c0dbe274c76
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 873c9cd5-08ea-42f5-81eb-a655fbc068ca
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 533016f9-b05c-4088-b50e-77ce3f31180d
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message a6882434-753c-463b-af73-997bd289ea53
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 84850536-4585-4cac-a907-7150e3be304a
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 03213ca8-217e-41c2-9671-a80d8856b0bc
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 2843cea2-ad33-497f-9a15-40f54cafdf79
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 0518c752-22d1-4985-875d-4135388915ce
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 3bd3a4c2-aca7-44f4-9041-f87d4eae1aea
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message dc5b4560-40b2-469d-802c-ff5fe49615fd
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 52b7566d-0efe-419f-88d7-edca603ab446
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 29e335fa-15a3-41a5-b920-10b33b137e65
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message f0f7f8c9-8c2c-400b-b589-4079455a6e02
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message ef26634b-4738-4f97-837d-0182a2297b8f
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 7a487545-d9e4-418b-a8e5-68741d9204b2
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c31e452a-a859-45a1-b39c-a76666a856cd
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message e284c41e-1a00-4f3a-b35c-a671b83f3883
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message aa0ea763-214f-4b01-b60a-ae3a68a70123
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 7b438053-1c20-4a28-8972-d65b6f39a818
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message ca67326b-fdc1-4bb0-9dda-ac02412fbb90
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: reconnect message ea8f6bb7-804d-4c30-8397-ec390c90ffc0
+[92mINFO [0m:      Disconnect and shut down
+[Client 3] Loaded 2000 samples
+[Client 3] Distribution: N: 1710 (85.5%), S: 1 (0.1%), V: 124 (6.2%), Q: 165 (8.2%)
+[Hospital Node 3] Starting LIVE edge inference for Patient_Node_3
+[Hospital Node 3] Local Clinical Monitor running at http://127.0.0.1:8003/
+[Hospital Node 3] Joining Global Training Network...
+[Client 3] Training - Loss: 3.6842, Acc: 0.3560
+[Client 3] Evaluation - Loss: 2.0474, Acc: 0.0600, Macro-F1: 0.0620
+[Client 3] Training - Loss: 3.9959, Acc: 0.3158
+[Client 3] Evaluation - Loss: 1.2251, Acc: 0.2150, Macro-F1: 0.4409
+[Client 3] Training - Loss: 2.5447, Acc: 0.4196
+[Client 3] Evaluation - Loss: 0.5464, Acc: 0.4075, Macro-F1: 0.5517
+[Client 3] Training - Loss: 2.0451, Acc: 0.3179
+[Client 3] Evaluation - Loss: 0.7882, Acc: 0.8425, Macro-F1: 0.6990
+[Client 3] Training - Loss: 3.0114, Acc: 0.6373
+[Client 3] Evaluation - Loss: 0.7513, Acc: 0.8925, Macro-F1: 0.4669
+[Client 3] Training - Loss: 1.1044, Acc: 0.5971
+[Client 3] Evaluation - Loss: 0.3179, Acc: 0.9175, Macro-F1: 0.7089
+[Client 3] Training - Loss: 0.3675, Acc: 0.9640
+[Client 3] Evaluation - Loss: 0.1573, Acc: 0.9825, Macro-F1: 0.7230
+[Client 3] Training - Loss: 0.5303, Acc: 0.9029
+[Client 3] Evaluation - Loss: 0.1614, Acc: 0.9300, Macro-F1: 0.8564
+[Client 3] Training - Loss: 0.7328, Acc: 0.9135
+[Client 3] Evaluation - Loss: 0.2220, Acc: 0.9875, Macro-F1: 0.7268
+[Client 3] Training - Loss: 0.8600, Acc: 0.7552
+[Client 3] Evaluation - Loss: 0.1078, Acc: 0.9925, Macro-F1: 0.7436
+[Client 3] Training - Loss: 0.2434, Acc: 0.9838
+[Client 3] Evaluation - Loss: 0.0624, Acc: 0.9900, Macro-F1: 0.7333
+[Client 3] Training - Loss: 0.2266, Acc: 0.9425
+[Client 3] Evaluation - Loss: 0.0547, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.2625, Acc: 0.9990
+[Client 3] Evaluation - Loss: 0.0426, Acc: 0.9975, Macro-F1: 0.7496
+[Client 3] Training - Loss: 0.1049, Acc: 0.9962
+[Client 3] Evaluation - Loss: 0.0202, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.1948, Acc: 0.9858
+[Client 3] Evaluation - Loss: 0.0172, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0676, Acc: 0.9917
+[Client 3] Evaluation - Loss: 0.0099, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0248, Acc: 0.9971
+[Client 3] Evaluation - Loss: 0.0019, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0340, Acc: 0.9962
+[Client 3] Evaluation - Loss: 0.0018, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0144, Acc: 0.9992
+[Client 3] Evaluation - Loss: 0.0014, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0175, Acc: 0.9992
+[Client 3] Evaluation - Loss: 0.0007, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0084, Acc: 0.9992
+[Client 3] Evaluation - Loss: 0.0006, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0159, Acc: 0.9992
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0079, Acc: 0.9985
+[Client 3] Evaluation - Loss: 0.0014, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0083, Acc: 0.9994
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0091, Acc: 0.9992
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0032, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0194, Acc: 0.9981
+[Client 3] Evaluation - Loss: 0.0002, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0037, Acc: 0.9996
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0036, Acc: 0.9996
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0035, Acc: 1.0000
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0054, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0037, Acc: 0.9992
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0028, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0005, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0059, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0036, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0037, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0022, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0035, Acc: 0.9996
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0036, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0027, Acc: 1.0000
+[Client 3] Evaluation - Loss: 0.0001, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0037, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0016, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0013, Acc: 1.0000
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0011, Acc: 1.0000
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0012, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0018, Acc: 1.0000
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0202, Acc: 0.9977
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0013, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0029, Acc: 0.9998
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Client 3] Training - Loss: 0.0018, Acc: 0.9992
+[Client 3] Evaluation - Loss: 0.0000, Acc: 1.0000, Macro-F1: 1.0000
+[Hospital Node 3] Global Training Finished. Terminating edge telemetry...

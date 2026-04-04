@@ -1,0 +1,94 @@
+version: "3.8"
+
+# FedHealth — Privacy-First Federated ECG Arrhythmia Detection
+# 
+# One-Command Launch:
+#   docker-compose up --build
+#
+# Components:
+#   - dashboard:  Central Federation Command Center (Port 8000)
+#   - fl-server:  Flower Aggregation Server (Port 8080)
+#   - hospital-1: City General Edge Node (Port 8001)
+#   - hospital-2: Westside Clinic Edge Node (Port 8002)
+#   - hospital-3: County Medical Edge Node (Port 8003)
+
+services:
+  # ============================================================
+  # 1. High-Level Orchestrator Dashboard (Port 8000)
+  # ============================================================
+  dashboard:
+    build: .
+    container_name: fedhealth-dashboard
+    command: ["uvicorn", "monitoring_server:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./runs:/app/runs
+    networks:
+      - fedhealth-net
+    restart: unless-stopped
+
+  # ============================================================
+  # 2. Federated Learning Server (Coordinates model weights)
+  # ============================================================
+  fl-server:
+    build: .
+    container_name: fedhealth-fl-server
+    command: ["python", "server.py", "--config", "config.yaml"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+      - ./runs:/app/runs
+    networks:
+      - fedhealth-net
+    restart: unless-stopped
+
+  # ============================================================
+  # 3. Hospital Nodes (Edge Inference + Local UI)
+  # ============================================================
+  hospital-1:
+    build: .
+    container_name: fedhealth-hospital-1
+    command: ["python", "hospital_node.py", "--config", "config.yaml", "--client-id", "1", "--server", "fl-server:8080", "--monitoring", "http://dashboard:8000"]
+    ports:
+      - "8001:8001"
+    depends_on:
+      - fl-server
+    volumes:
+      - ./data:/app/data
+    networks:
+      - fedhealth-net
+    restart: unless-stopped
+
+  hospital-2:
+    build: .
+    container_name: fedhealth-hospital-2
+    command: ["python", "hospital_node.py", "--config", "config.yaml", "--client-id", "2", "--server", "fl-server:8080", "--monitoring", "http://dashboard:8000"]
+    ports:
+      - "8002:8002"
+    depends_on:
+      - fl-server
+    volumes:
+      - ./data:/app/data
+    networks:
+      - fedhealth-net
+    restart: unless-stopped
+
+  hospital-3:
+    build: .
+    container_name: fedhealth-hospital-3
+    command: ["python", "hospital_node.py", "--config", "config.yaml", "--client-id", "3", "--server", "fl-server:8080", "--monitoring", "http://dashboard:8000"]
+    ports:
+      - "8003:8003"
+    depends_on:
+      - fl-server
+    volumes:
+      - ./data:/app/data
+    networks:
+      - fedhealth-net
+    restart: unless-stopped
+
+networks:
+  fedhealth-net:
+    driver: bridge

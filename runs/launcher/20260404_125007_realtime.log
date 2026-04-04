@@ -1,0 +1,16 @@
+usage: ecg_stream.py [-h] [--host HOST] [--port PORT] [--config CONFIG]
+ecg_stream.py: error: unrecognized arguments: --profile single_machine --preset demo --run-dir D:\development_files\Inhouse_project\FedHealth\runs\20260404_125007
+Traceback (most recent call last):
+  File "D:\development_files\Inhouse_project\FedHealth\launcher.py", line 369, in <module>
+    main()
+    ~~~~^^
+  File "D:\development_files\Inhouse_project\FedHealth\launcher.py", line 365, in main
+    args.func(args)
+    ~~~~~~~~~^^^^^^
+  File "D:\development_files\Inhouse_project\FedHealth\launcher.py", line 187, in command_serve_realtime
+    subprocess.run(command, check=True, cwd=Path(__file__).resolve().parent)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\development_files\\Inhouse_project\\FedHealth\\.venv\\Scripts\\python.exe', '-m', 'realtime.ecg_stream', '--config', 'D:\\development_files\\Inhouse_project\\FedHealth\\config.yaml', '--profile', 'single_machine', '--preset', 'demo', '--run-dir', 'D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_125007']' returned non-zero exit status 2.
