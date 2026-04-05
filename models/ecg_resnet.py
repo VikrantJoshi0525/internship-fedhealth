@@ -1,4 +1,4 @@
-"""
+ """
 Compact 1D Residual CNN for ECG arrhythmia classification.
 
 Architecture:

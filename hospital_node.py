@@ -288,7 +288,36 @@ def main():
     )
     ui_thread.start()
 
-    # 5. Connect to FL Framework to execute distributed training synchronously
+    # 5. Read security configuration
+    sec_cfg = cfg.get("security", {})
+    security_enabled = sec_cfg.get("enabled", False)
+    fed_cfg = cfg.get("federated", {})
+
+    auth_token = ""
+    dp_enabled = False
+    dp_clip_norm = 1.0
+    dp_noise_multiplier = 0.1
+    secure_agg_enabled = False
+    total_clients = fed_cfg.get("min_clients", 3)
+
+    if security_enabled:
+        from utils.security import ClientAuthenticator
+        auth_cfg = sec_cfg.get("authentication", {})
+        if auth_cfg.get("enabled", False):
+            authenticator = ClientAuthenticator(
+                master_secret=auth_cfg.get("master_secret", "fedhealth-secret-change-me")
+            )
+            auth_token = authenticator.generate_token(args.client_id)
+
+        dp_cfg = sec_cfg.get("differential_privacy", {})
+        dp_enabled = dp_cfg.get("enabled", False)
+        dp_clip_norm = float(dp_cfg.get("clip_norm", 1.0))
+        dp_noise_multiplier = float(dp_cfg.get("noise_multiplier", 0.1))
+
+        sa_cfg = sec_cfg.get("secure_aggregation", {})
+        secure_agg_enabled = sa_cfg.get("enabled", False)
+
+    # 6. Connect to FL Framework to execute distributed training synchronously
     client = ECGFlowerClient(
         client_id=args.client_id,
         model=model,
@@ -297,6 +326,12 @@ def main():
         class_weights=class_weights,
         local_epochs=3,
         device=device,
+        auth_token=auth_token,
+        dp_enabled=dp_enabled,
+        dp_clip_norm=dp_clip_norm,
+        dp_noise_multiplier=dp_noise_multiplier,
+        secure_agg_enabled=secure_agg_enabled,
+        total_clients=total_clients,
     )
 
     print(f"[Hospital Node {args.client_id}] Joining Global Training Network...")

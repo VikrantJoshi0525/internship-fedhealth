@@ -1,0 +1,73 @@
+deployment:
+  default_profile: single_machine
+  active_profile: single_machine
+  active_preset: null
+runtime:
+  supported_python: '3.13'
+  launcher_log_dir: ./runs/launcher
+paths:
+  data_dir: C:\Users\vikra\Desktop\FedHealth\FedHealth\data
+  test_data_dir: C:\Users\vikra\Desktop\FedHealth\FedHealth\data\test
+  runs_dir: C:\Users\vikra\Desktop\FedHealth\FedHealth\runs
+  latest_run_pointer: C:\Users\vikra\Desktop\FedHealth\FedHealth\runs\latest_run.json
+  latest_manifest_path: C:\Users\vikra\Desktop\FedHealth\FedHealth\runs\latest_manifest.json
+  legacy_checkpoints_dir: C:\Users\vikra\Desktop\FedHealth\FedHealth\checkpoints
+  legacy_logs_dir: C:\Users\vikra\Desktop\FedHealth\FedHealth\logs
+  certificates_dir: C:\Users\vikra\Desktop\FedHealth\FedHealth\certificates
+launcher:
+  local_client_count: 3
+  client_start_delay_seconds: 2.0
+  startup_grace_seconds: 4.0
+  monitoring_url: http://127.0.0.1:8000
+federated:
+  num_rounds: 50
+  min_clients: 3
+  fraction_fit: 1.0
+  fraction_evaluate: 1.0
+  server_address: 127.0.0.1:8080
+  server_bind_address: 0.0.0.0:8080
+  save_last_round_checkpoints: 5
+model:
+  num_classes: 5
+  input_length: 187
+  dropout_1: 0.3
+  dropout_2: 0.2
+training:
+  local_epochs: 3
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  focal_loss_gamma: 2.0
+  class_weights:
+  - 1.0
+  - 33.0
+  - 12.5
+  - 118.0
+  - 11.0
+data:
+  num_clients: 5
+  dirichlet_alpha: 0.5
+  val_split: 0.2
+  partition_seed: 42
+realtime:
+  websocket_host: 127.0.0.1
+  websocket_port: 8765
+  buffer_size: 2000
+  sampling_rate: 360
+  confidence_threshold: 0.8
+  consecutive_beats_alert: 3
+monitoring:
+  host: 127.0.0.1
+  port: 8000
+  reload: false
+demo:
+  preset_name: demo
+  num_rounds: 3
+  local_epochs: 1
+  client_count: 3
+  demo_stream_duration: 30
+tls:
+  enabled: false
+  ca_cert: C:\Users\vikra\Desktop\FedHealth\FedHealth\certificates\ca.pem
+  server_cert: C:\Users\vikra\Desktop\FedHealth\FedHealth\certificates\server.pem
+  server_key: C:\Users\vikra\Desktop\FedHealth\FedHealth\certificates\server.key

@@ -1,0 +1,113 @@
+
+🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥
+    FedHealth Security Layer — BEFORE vs AFTER Demo
+🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥🏥
+
+======================================================================
+🔑 FEATURE 1: CLIENT AUTHENTICATION
+======================================================================
+
+--- BEFORE (No authentication) ---
+  Any machine could connect to the server and participate.
+  A hacker could join training and inject poisoned weights.
+
+--- AFTER (HMAC-SHA256 tokens) ---
+  Hospital 1 token: baaaaf90c56165cab9d9...
+  Hospital 2 token: fff09ee2c9e494056a54...
+  Hacker's token:   i-am-a-hacker-let-me-in
+
+  Hospital 1 valid? True  ✅
+  Hospital 2 valid? True  ✅
+  Hacker valid?     False  ❌ BLOCKED!
+
+======================================================================
+🔒 FEATURE 2: DIFFERENTIAL PRIVACY
+======================================================================
+
+--- BEFORE (Raw weights sent) ---
+  Weight values: [ 0.49671414 -0.1382643   0.64768857  1.5230298  -0.23415338]...
+  L2 Norm: 2.5908
+  ⚠️ An attacker intercepting these could reverse-engineer patient data!
+
+--- AFTER (Clipped + Noised) ---
+  Weight values: [ 0.14538035 -0.09994034  0.2741916   0.39653227 -0.2628705 ]...
+  L2 Norm: 0.8936 (clipped from 2.5908)
+  Difference: 1.7738
+  ✅ Even if intercepted, patient data cannot be reconstructed!
+
+======================================================================
+🎭 FEATURE 3: SECURE AGGREGATION
+======================================================================
+
+--- BEFORE (Server sees individual weights) ---
+  Hospital 1 sends: [1. 2. 3.]
+  Hospital 2 sends: [4. 5. 6.]
+  Hospital 3 sends: [7. 8. 9.]
+  Server sees EACH hospital's weights individually ⚠️
+  Sum (for averaging): [12. 15. 18.]
+
+--- AFTER (Masked — server only sees the aggregate) ---
+  Hospital 1 sends: [0.9997105 2.0000405 2.9998426] (meaningless individually!)
+  Hospital 2 sends: [4.0004034 4.999832  6.0000668] (meaningless individually!)
+  Hospital 3 sends: [6.999886 8.000127 9.000091] (meaningless individually!)
+  Sum (masks cancel!): [12. 15. 18.]
+  Matches raw sum?     True ✅
+  Server only knows the total — no individual hospital weights visible!
+
+======================================================================
+🛡️ FEATURE 4: MALICIOUS CLIENT DETECTION
+======================================================================
+
+--- BEFORE (No detection — all clients accepted) ---
+  Hospital 1: L2-norm = 0.09 
+  Hospital 2: L2-norm = 0.10 
+  Hospital 3: L2-norm = 0.10 
+  Hospital 4: L2-norm = 918.94 ⚠️ POISONED!
+  Server blindly averages ALL weights — model gets corrupted!
+
+--- AFTER (L2-norm gate + Multi-Krum) ---
+  ✅ Accepted: [1, 3]
+  ❌ Rejected: [4, 2]
+     Client 4: L2-norm 918.94 exceeds threshold 0.11 (median=0.10, MAD=0.00)
+     Client 2: Krum score 0.1396 — outlier (ranked 2/3)
+  Poisoned client is blocked — model stays clean!
+
+======================================================================
+📊 FEATURE 5: ROBUST AGGREGATION (Trimmed Mean)
+======================================================================
+
+--- BEFORE (Simple FedAvg — plain mean) ---
+  Mean weights: [208. 208. 208. 208. 208.]
+  Average value: 208.0 ← pulled up by outlier ⚠️
+  Should be ~10.0, but outlier drags it to ~208.0!
+
+--- AFTER (Trimmed Mean — drop top/bottom 20%) ---
+  Trimmed Mean weights: [10. 10. 10. 10. 10.]
+  Average value: 10.0 ← outlier ignored! ✅
+  Correctly stays at ~10.0!
+
+======================================================================
+📝 FEATURE 6: SECURITY LOGGING
+======================================================================
+
+--- BEFORE (No security logging) ---
+  No record of rejected clients, auth failures, or anomalies.
+  If something goes wrong, no audit trail to investigate.
+
+--- AFTER (Structured JSONL event log) ---
+  [Security] auth_failure: {'client_id': 99, 'reason': 'Invalid token'}
+  [Security] client_rejected: {'client_id': 4, 'reason': 'L2-norm violation'}
+  [Security] round_summary: {'total_clients': 4, 'accepted': 3, 'rejected': 1, 'rejection_details': {}}
+  3 events logged to: security_events.jsonl
+    [auth_failure] Round 3: {'client_id': 99, 'reason': 'Invalid token'}
+    [client_rejected] Round 3: {'client_id': 4, 'reason': 'L2-norm violation'}
+    [round_summary] Round 3: {'total_clients': 4, 'accepted': 3, 'rejected': 1, 'rejection_details': {}}
+  ✅ Full audit trail — visible in dashboard at /api/security-log
+
+======================================================================
+✅ ALL SECURITY FEATURES WORKING CORRECTLY!
+======================================================================
+
+To disable security, set 'security.enabled: false' in config.yaml
+To run unit tests: python -m unittest discover -s tests -p test_security.py -v
+

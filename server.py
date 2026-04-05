@@ -3,9 +3,10 @@ FedHealth federated learning server.
 
 This server is responsible for:
     - creating a session-scoped run directory
-    - coordinating Flower/FedAvg training
+    - coordinating Flower/FedAvg training with security hardening
     - evaluating the global model on the held-out test set
     - checkpointing the latest and best model into the active run
+    - malicious client detection, robust aggregation, auth, and logging
 """
 
 from __future__ import annotations
@@ -14,10 +15,18 @@ import argparse
 import os
 from functools import partial
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 
 import flwr as fl
-from flwr.common import NDArrays, Scalar
+from flwr.common import (
+    FitRes,
+    NDArrays,
+    Parameters,
+    Scalar,
+    ndarrays_to_parameters,
+    parameters_to_ndarrays,
+)
+from flwr.server.client_proxy import ClientProxy
 import numpy as np
 import torch
 
@@ -26,6 +35,12 @@ from models.losses import FocalLoss
 from utils.data_loader import load_test_data
 from utils.metrics import evaluate_model, log_metrics_to_csv, print_confusion_matrix, print_metrics
 from utils.runtime import create_run_context, load_config, update_run_manifest
+from utils.security import (
+    ClientAuthenticator,
+    MaliciousClientDetector,
+    RobustAggregation,
+    SecurityLogger,
+)
 
 
 def get_model(cfg: dict) -> ECGResNet:
@@ -180,6 +195,155 @@ def create_evaluate_fn(
     return evaluate_fn
 
 
+class SecureFedAvgStrategy(fl.server.strategy.FedAvg):
+    """
+    Security-hardened FedAvg strategy.
+
+    Wraps the standard FedAvg with:
+      1. Client authentication (HMAC token validation)
+      2. Malicious client detection (L2-norm + Multi-Krum)
+      3. Robust aggregation (Trimmed Mean / Krum-weighted / plain mean)
+      4. Security event logging
+    """
+
+    def __init__(
+        self,
+        *args,
+        authenticator: Optional[ClientAuthenticator] = None,
+        detector: Optional[MaliciousClientDetector] = None,
+        security_logger: Optional[SecurityLogger] = None,
+        agg_method: str = "fedavg",
+        trim_ratio: float = 0.2,
+        **kwargs,
+    ):
+        super().__init__(*args, **kwargs)
+        self.authenticator = authenticator
+        self.detector = detector
+        self.security_logger = security_logger
+        self.agg_method = agg_method
+        self.trim_ratio = trim_ratio
+
+    def aggregate_fit(
+        self,
+        server_round: int,
+        results: List[Tuple[ClientProxy, FitRes]],
+        failures: List[Union[Tuple[ClientProxy, FitRes], BaseException]],
+    ) -> Tuple[Optional[Parameters], Dict[str, Scalar]]:
+        """Override aggregate_fit to inject security checks before aggregation."""
+        if not results:
+            return None, {}
+
+        # ── Step 1: Authentication ──
+        authenticated_results = []
+        for client_proxy, fit_res in results:
+            client_id = int(fit_res.metrics.get("client_id", -1))
+            if self.authenticator is not None:
+                token = str(fit_res.metrics.get("auth_token", ""))
+                if not self.authenticator.validate_token(client_id, token):
+                    print(f"  [Security] REJECTED client {client_id}: invalid auth token")
+                    if self.security_logger:
+                        self.security_logger.log("auth_failure", server_round, {
+                            "client_id": client_id,
+                            "reason": "Invalid HMAC token",
+                        })
+                    continue
+            authenticated_results.append((client_proxy, fit_res))
+
+        if not authenticated_results:
+            print("  [Security] WARNING: No clients passed authentication!")
+            return None, {}
+
+        # ── Step 2: Malicious client detection ──
+        if self.detector is not None:
+            client_updates: Dict[int, List[np.ndarray]] = {}
+            result_map: Dict[int, Tuple[ClientProxy, FitRes]] = {}
+            for client_proxy, fit_res in authenticated_results:
+                client_id = int(fit_res.metrics.get("client_id", -1))
+                weights = parameters_to_ndarrays(fit_res.parameters)
+                client_updates[client_id] = weights
+                result_map[client_id] = (client_proxy, fit_res)
+
+            filter_result = self.detector.filter(client_updates)
+
+            for cid, reason in filter_result.rejection_reasons.items():
+                print(f"  [Security] FILTERED client {cid}: {reason}")
+                if self.security_logger:
+                    self.security_logger.log("client_rejected", server_round, {
+                        "client_id": cid,
+                        "reason": reason,
+                    })
+
+            # Keep only accepted clients
+            accepted_results = [result_map[cid] for cid in filter_result.accepted_ids if cid in result_map]
+
+            if self.security_logger:
+                self.security_logger.log_round_summary(
+                    server_round=server_round,
+                    total_clients=len(results),
+                    accepted=len(filter_result.accepted_ids),
+                    rejected=len(filter_result.rejected_ids),
+                    rejection_details=filter_result.rejection_reasons,
+                )
+        else:
+            accepted_results = authenticated_results
+            if self.security_logger:
+                self.security_logger.log_round_summary(
+                    server_round=server_round,
+                    total_clients=len(results),
+                    accepted=len(authenticated_results),
+                    rejected=0,
+                )
+
+        if not accepted_results:
+            print("  [Security] WARNING: All clients were filtered out!")
+            return None, {}
+
+        # ── Step 3: Robust aggregation ──
+        if self.agg_method in ("trimmed_mean", "krum") and len(accepted_results) > 1:
+            accepted_weights = []
+            accepted_ids = []
+            total_samples = 0
+            for client_proxy, fit_res in accepted_results:
+                weights = parameters_to_ndarrays(fit_res.parameters)
+                accepted_weights.append(weights)
+                accepted_ids.append(int(fit_res.metrics.get("client_id", -1)))
+                total_samples += fit_res.num_examples
+
+            if self.agg_method == "trimmed_mean":
+                aggregated = RobustAggregation.trimmed_mean(
+                    accepted_weights, trim_ratio=self.trim_ratio
+                )
+            elif self.agg_method == "krum" and hasattr(self.detector, 'filter'):
+                # Use Krum scores from the detector for weighted aggregation
+                krum_scores = getattr(
+                    filter_result, 'krum_scores', {}
+                ) if self.detector else {}
+                if krum_scores:
+                    aggregated = RobustAggregation.weighted_krum(
+                        accepted_weights, krum_scores, accepted_ids
+                    )
+                else:
+                    aggregated = RobustAggregation.simple_mean(accepted_weights)
+            else:
+                aggregated = RobustAggregation.simple_mean(accepted_weights)
+
+            parameters = ndarrays_to_parameters(aggregated)
+
+            # Aggregate fit metrics from accepted clients
+            fit_metrics = {}
+            if self.fit_metrics_aggregation_fn:
+                fit_metrics_list = [
+                    (fit_res.num_examples, fit_res.metrics)
+                    for _, fit_res in accepted_results
+                ]
+                fit_metrics = self.fit_metrics_aggregation_fn(fit_metrics_list)
+
+            return parameters, fit_metrics
+
+        # Fallback to standard FedAvg for the accepted subset
+        return super().aggregate_fit(server_round, accepted_results, failures)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="FedHealth FL Server")
     parser.add_argument("--rounds", type=int, default=None, help="Override configured FL rounds")
@@ -246,7 +410,55 @@ def main() -> None:
         focal_gamma=float(train_cfg.get("focal_loss_gamma", 2.0)),
     )
 
-    strategy = fl.server.strategy.FedAvg(
+    # ── Security layer setup ──
+    sec_cfg = cfg.get("security", {})
+    security_enabled = sec_cfg.get("enabled", False)
+
+    security_logger = None
+    authenticator = None
+    detector = None
+    agg_method = "fedavg"
+    trim_ratio = 0.2
+
+    if security_enabled:
+        # Logger
+        security_log_path = os.path.join(run_context.logs_dir, "security_events.jsonl")
+        security_logger = SecurityLogger(security_log_path)
+
+        # Authentication
+        auth_cfg = sec_cfg.get("authentication", {})
+        if auth_cfg.get("enabled", False):
+            authenticator = ClientAuthenticator(
+                master_secret=auth_cfg.get("master_secret", "fedhealth-secret-change-me")
+            )
+            print("[Server] Security: HMAC authentication enabled")
+
+        # Malicious client detection
+        detect_cfg = sec_cfg.get("malicious_client_detection", {})
+        if detect_cfg.get("enabled", False):
+            detector = MaliciousClientDetector(
+                l2_norm_zscore=float(detect_cfg.get("l2_norm_zscore", 3.0)),
+                num_byzantine=int(detect_cfg.get("krum_num_byzantine", 1)),
+            )
+            print("[Server] Security: Malicious client detection enabled (Krum + L2-norm)")
+
+        # Robust aggregation
+        robust_cfg = sec_cfg.get("robust_aggregation", {})
+        agg_method = robust_cfg.get("method", "trimmed_mean")
+        trim_ratio = float(robust_cfg.get("trim_ratio", 0.2))
+        print(f"[Server] Security: Robust aggregation = {agg_method}")
+
+        security_logger.log("server_startup", 0, {
+            "authentication": auth_cfg.get("enabled", False),
+            "malicious_detection": detect_cfg.get("enabled", False),
+            "robust_aggregation": agg_method,
+            "differential_privacy": sec_cfg.get("differential_privacy", {}).get("enabled", False),
+            "secure_aggregation": sec_cfg.get("secure_aggregation", {}).get("enabled", False),
+        })
+    else:
+        print("[Server] Security layer: DISABLED (using standard FedAvg)")
+
+    strategy = SecureFedAvgStrategy(
         fraction_fit=float(fed_cfg.get("fraction_fit", 1.0)),
         fraction_evaluate=float(fed_cfg.get("fraction_evaluate", 1.0)),
         min_fit_clients=min_clients,
@@ -257,6 +469,12 @@ def main() -> None:
         fit_metrics_aggregation_fn=fit_metrics_aggregation_fn,
         evaluate_metrics_aggregation_fn=evaluate_metrics_aggregation_fn,
         initial_parameters=get_initial_parameters(model),
+        # Security components
+        authenticator=authenticator,
+        detector=detector,
+        security_logger=security_logger,
+        agg_method=agg_method,
+        trim_ratio=trim_ratio,
     )
 
     certificates = None

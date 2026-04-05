@@ -257,3 +257,29 @@ async def get_checkpoints(session_id: Optional[str] = None) -> Dict[str, Any]:
 @app.get("/api/run-manifest")
 async def get_run_manifest(session_id: Optional[str] = None) -> Dict[str, Any]:
     return _load_session_manifest(session_id)
+
+
+@app.get("/api/security-log")
+async def get_security_log(
+    session_id: Optional[str] = None,
+    limit: int = 100,
+) -> Dict[str, Any]:
+    """Return security events (client rejections, auth failures, round summaries)."""
+    manifest = _load_session_manifest(session_id)
+    logs_dir = manifest.get("logs_dir", "")
+    security_log_path = Path(logs_dir) / "security_events.jsonl"
+    if not security_log_path.exists():
+        return {"count": 0, "session_id": manifest.get("run_id"), "events": []}
+
+    events: list[Dict[str, Any]] = []
+    with security_log_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    events = events[-limit:]
+    return {"count": len(events), "session_id": manifest.get("run_id"), "events": events}

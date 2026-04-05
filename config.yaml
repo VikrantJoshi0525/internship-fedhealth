@@ -74,6 +74,34 @@ demo:
   client_count: 3
   demo_stream_duration: 30
 
+# ── Security Layer ──
+security:
+  enabled: true
+  
+  secure_aggregation:
+    enabled: true
+
+  malicious_client_detection:
+    enabled: true
+    l2_norm_zscore: 3.0
+    krum_num_byzantine: 1
+
+  differential_privacy:
+    enabled: true
+    clip_norm: 1.0
+    noise_multiplier: 0.1
+
+  robust_aggregation:
+    method: "trimmed_mean"
+    trim_ratio: 0.2
+
+  authentication:
+    enabled: true
+    master_secret: "fedhealth-secret-change-me"
+
+  logging:
+    enabled: true
+
 tls:
   enabled: false
   ca_cert: "./certificates/ca.pem"

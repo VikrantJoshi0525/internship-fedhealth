@@ -1,12 +1,12 @@
 {
-  "run_id": "20260404_200340",
-  "run_dir": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340",
-  "checkpoints_dir": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\checkpoints",
-  "logs_dir": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\logs",
-  "metrics_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\logs\\server_metrics.csv",
-  "alerts_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\logs\\alerts.jsonl",
-  "manifest_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\manifests\\run_manifest.json",
-  "config_snapshot_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\manifests\\config_snapshot.yaml",
-  "best_checkpoint_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\checkpoints\\global_model_best.pt",
-  "final_model_path": "D:\\development_files\\Inhouse_project\\FedHealth\\runs\\20260404_200340\\checkpoints\\final_global_model.pth"
+  "run_id": "20260405_141155",
+  "run_dir": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155",
+  "checkpoints_dir": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\checkpoints",
+  "logs_dir": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\logs",
+  "metrics_path": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\logs\\server_metrics.csv",
+  "alerts_path": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\logs\\alerts.jsonl",
+  "manifest_path": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\manifests\\run_manifest.json",
+  "config_snapshot_path": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\manifests\\config_snapshot.yaml",
+  "best_checkpoint_path": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\checkpoints\\global_model_best.pt",
+  "final_model_path": "C:\\Users\\vikra\\Desktop\\FedHealth\\FedHealth\\runs\\20260405_141155\\checkpoints\\final_global_model.pth"
 }
